@@ -1044,6 +1044,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1058,6 +1059,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -8107,6 +8109,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L48":{"zh":{"quiz":[{"q":"本課說「神的形像」帶給人的是什麼？","o":["被賜下的地位——價值是被宣告的，不是被證明的","外貌像神","只有信徒才有","靠表現得來的成績"],"a":0,"e":"創1:27；創9:6；那個地位在我出生以前就發出，沒有被撤回，也沒有人能從我身上拿走。"},{"q":"失智、重病、嬰兒或身心障礙者，他們的價值如何？","o":["價值少一點","要看他們的產出","要看他們是否信主","同樣有神的形像，地位一天都不會少"],"a":3,"e":"創9:6 與雅3:9 把形像放在每一個人身上，不論他們能做什麼。"},{"q":"雅3:9 提醒我們什麼？","o":["只要別咒詛信徒","咒詛是自由","舌頭不重要","不能用同一張嘴頌讚主、又咒詛照神形像被造的人"],"a":3,"e":"每一個我遇見的人，身上都有同一個印。"},{"q":"林後3:18「敞著臉得以看見主的榮光」說明形像的更新靠什麼？","o":["靠我努力模仿","靠敞著臉看祂，正在被祂變成","靠我的行為成績","靠別人的評價"],"a":1,"e":"我不是在努力變成基督的樣子，我是正在被祂變成（羅8:29；西3:10）。"}],"hw":{"see":"我是否仍用學歷、收入或表現，定義自己或別人的價值？","prob":"我看不起的是哪一類人？我是否忘了他們身上也有同一個印？","act":"這週我要做的一件事（例如：對一位我輕看的人，刻意說一句尊重的話，並想「他有神的形像」）："}},"en":{"quiz":[{"q":"What does the lesson say the \"image of God\" gives a person?","o":["A resemblance in appearance","A record earned by performance","A given standing: worth is declared, not proven","Something only believers have"],"a":2,"e":"Gen 1:27; 9:6; that standing was issued before my birth, has not been withdrawn, and no one can take it from me."},{"q":"What about the worth of someone with dementia, serious illness, an infant, or a disability?","o":["It depends on whether they believe","It depends on their output","Their worth is less","They bear the same image of God and their standing is not diminished by a day"],"a":3,"e":"Gen 9:6 and James 3:9 place the image on every person, whatever they can do."},{"q":"What does James 3:9 remind us?","o":["Only do not curse believers","We cannot bless the Lord and curse those made in God's likeness with the same mouth","The tongue is unimportant","Cursing is free"],"a":1,"e":"Every person I meet bears the same mark."},{"q":"2 Cor 3:18, \"beholding with unveiled face,\" shows that renewal of the image comes by what?","o":["Looking at him with unveiled face, being changed by him","My record of deeds","Others' assessment","My effort at imitation"],"a":0,"e":"I am not trying to become like Christ; I am being made like him (Rom 8:29; Col 3:10)."}],"hw":{"see":"Do I still define my own or others' worth by degrees, income or performance?","prob":"Whom do I look down on? Have I forgotten they bear the same mark?","act":"The one thing I will do this week (for example: say one respectful word to someone I look down on, thinking \"he bears God's image\"):"}}},"L49":{"zh":{"quiz":[{"q":"創2:7 說人成為什麼？","o":["兩樣東西的拼合","純粹的物質","有靈的活人——塵土加氣息","一個被關在身體裡的靈魂"],"a":2,"e":"神造的不是一個裝在身體裡的靈魂，是一個活的人。"},{"q":"約1:14「道成了肉身」對我如何看自己的身體有何啟示？","o":["身體要被捨棄","身體不可能是壞的，否則神就不會取一個身體","身體只是暫時的容器","身體是次要的"],"a":1,"e":"我的盼望不是離開這個身體，是這個身體要被改變形狀（林前15:42-44）。"},{"q":"睡覺、吃飯、看醫生，本課怎麼看？","o":["身子是聖靈的殿——好好睡覺是敬拜，看醫生是順服","只有禱告才屬靈","要減少","不屬靈"],"a":0,"e":"林前6:19-20；羅12:1。"},{"q":"「我會累、會餓、會老」，本課怎麼說？","o":["設計瑕疵","是罪的記號","要靠信心消除","那不是設計瑕疵，那是設計；神知道我們不過是塵土，祂的反應是憐憫"],"a":3,"e":"詩103:14；神知道我們的本體。"}],"hw":{"see":"我不喜歡自己的身體嗎？聖經怎麼看它？","prob":"我是否把休息、飲食、看醫生，看作「不屬靈」？","act":"這週我要做的一件事（例如：好好睡一晚，睡前讀林前6:19-20，說「這是敬拜」）："}},"en":{"quiz":[{"q":"What does Gen 2:7 say the human became?","o":["Pure matter","A living being: dust plus breath","A soul trapped in a body","A combination of two things"],"a":1,"e":"God did not make a soul housed in a body but a living person."},{"q":"What does \"the Word became flesh\" (John 1:14) show about how I see my body?","o":["The body is to be discarded","The body cannot be bad, or God would not have taken one","The body is only a temporary container","The body is secondary"],"a":1,"e":"My hope is not to leave this body but that it be changed in form (1 Cor 15:42-44)."},{"q":"What does the lesson say about sleeping, eating and seeing a doctor?","o":["The body is the Spirit's temple: sleeping well is worship, seeing a doctor is obedience","Reduce them","Only prayer is spiritual","Unspiritual"],"a":0,"e":"1 Cor 6:19-20; Rom 12:1."},{"q":"What does the lesson say about \"I get tired, hungry and old\"?","o":["Not a flaw but the design; God knows we are dust, and his response is compassion","Faith should eliminate it","A sign of sin","A design flaw"],"a":0,"e":"Ps 103:14; God knows our frame."}],"hw":{"see":"Do I dislike my body? How does Scripture see it?","prob":"Do I label rest, food and seeing a doctor as \"unspiritual\"?","act":"The one thing I will do this week (for example: sleep well, read 1 Cor 6:19-20 at bedtime and say \"this is worship\"):"}}},"L50":{"zh":{"quiz":[{"q":"本課怎麼說男與女承載神形像的程度？","o":["女少一些","同樣完整地承載，沒有一半的形像","各承載一半","男多一些"],"a":1,"e":"創1:27-28。"},{"q":"創2:18「幫助者」的意思是什麼？","o":["只負責家務","從來不是次等；這是神自己的稱號之一（詩121:2）","男人的僕人","次等的助手"],"a":1,"e":"「幫助」不含次等。"},{"q":"創3:16「你丈夫必管轄你」本課怎麼看？","o":["婚姻的常態","神的命令","教會的規範","墮落的後果，不是神的命令——我不把咒詛當成聖旨"],"a":3,"e":"弗5:21,25 要求彼此順服，丈夫為教會捨己的方式愛妻子；凡是被別人拿來要求我的「無己」，都不是無己，是控制。"},{"q":"「順服」被用來要求一方忍受傷害時，本課怎麼看？","o":["傷害是考驗","一切捨己，我先對自己說；拿「無己」來要求別人是控制，不是無己","必須順服","離開就是不順服"],"a":1,"e":"一切要求，我先讀對我自己說的那一段。"}],"hw":{"see":"我是否曾把創3:16 的後果，當成神對男女關係的旨意？","prob":"我是否曾用「順服」或「無己」去要求別人忍受，而不是先要求自己？","act":"這週我要做的一件事（例如：讀弗5:21-33，先把對自己說的那一段寫下來）："}},"en":{"quiz":[{"q":"How does the lesson describe the extent to which male and female bear God's image?","o":["Equally and fully; there is no half-image","Women less","Men more","Each bears half"],"a":0,"e":"Gen 1:27-28."},{"q":"What does \"helper\" in Gen 2:18 mean?","o":["An inferior assistant","Never inferior; it is one of God's own titles (Ps 121:2)","Only in charge of housework","A servant of the man"],"a":1,"e":"\"Helper\" carries no inferiority."},{"q":"How does the lesson read \"he shall rule over you\" in Gen 3:16?","o":["A command of God","The norm for marriage","A consequence of the fall, not a command: I must not treat a curse as a decree","A church regulation"],"a":2,"e":"Eph 5:21, 25 call for mutual submission and husbands loving wives by giving themselves up; whatever \"selflessness\" others demand of me is not selflessness but control."},{"q":"When \"submission\" is used to demand one partner put up with harm, how does the lesson see it?","o":["Must submit","Harm is a test","All self-denial I say first to myself; demanding \"selflessness\" of others is control, not selflessness","Leaving is disobedience"],"a":2,"e":"Every demand I make, I read first the passage addressed to me."}],"hw":{"see":"Have I treated the consequence of Gen 3:16 as God's will for men and women?","prob":"Have I used \"submission\" or \"selflessness\" to demand others put up with things, instead of first asking it of myself?","act":"The one thing I will do this week (for example: read Eph 5:21-33 and first write down the part addressed to me):"}}},"L51":{"zh":{"quiz":[{"q":"本課說工作的起源是什麼？","o":["受造的託付——神給人的第一份工作在犯罪以前","只屬於祭司","犯罪之後的懲罰","人自己發明的"],"a":0,"e":"創2:15 在犯罪之前；創3:17-19 咒詛的是「地」，不是工作本身。"},{"q":"本課說受託治理的對象是什麼？","o":["這片地、這份工，不是人；在人中間，主的方式是服事","教會","人","天使"],"a":0,"e":"太20:25-28 外邦人有君王轄管，但在你們中間不可這樣。"},{"q":"創2:15「修理看守」的兩個詞，本課指出什麼？","o":["是命令不是祝福","耕種與事奉是同一個字，看守與守誡命是同一個字——工作本來帶著事奉的性質","只是園藝術語","與工作無關"],"a":1,"e":"所以我今天的工作，本來就帶著事奉的性質（西3:23-24）。"},{"q":"我的工作平凡、被看不起，甚至在家帶孩子，本課怎麼說？","o":["不重要","只有牧者的工作蒙喜悅","要換成教會事奉","無論做甚麼，都要從心裡做，像是給主做的；堅立我手所做之工的是神（詩90:17）"],"a":3,"e":"出31:3-5 神也用靈充滿工匠；教會服事不一定比職場更蒙喜悅。"}],"hw":{"see":"我是否覺得自己的工作不如教會事奉屬靈？","prob":"我是否在工作上過勞，忘了「該停下來的時候停下來」也是誡命？","act":"這週我要做的一件事（例如：每天工作前說西3:23，做完後也交給主）："}},"en":{"quiz":[{"q":"What does the lesson say is the origin of work?","o":["Humans invented it","A punishment after sin","A creation trust: God's first job for humans came before the fall","It belongs only to priests"],"a":2,"e":"Gen 2:15 is before the fall; Gen 3:17-19 curses the ground, not work itself."},{"q":"What does the lesson say is the object of the delegated rule?","o":["People","Angels","The church","The earth and the work, not people; among people the Lord's way is service"],"a":3,"e":"Matt 20:25-28: the Gentiles have rulers, but it shall not be so among you."},{"q":"What does the lesson point out about the two words \"work and keep\" in Gen 2:15?","o":["A command, not a blessing","Mere gardening terms","\"Serve/till\" is one word and \"keep/guard commandments\" is one word: work has the nature of service","Unrelated to work"],"a":2,"e":"So my work today carries the nature of service (Col 3:23-24)."},{"q":"My work is ordinary and looked down on, even staying home with children. What does the lesson say?","o":["Switch to church ministry","Unimportant","Only the pastor's work pleases God","Whatever you do, work heartily as for the Lord; it is God who establishes the work of my hands (Ps 90:17)"],"a":3,"e":"Exod 31:3-5: God also fills craftsmen with his Spirit; church ministry is not necessarily more pleasing than workplace labour."}],"hw":{"see":"Do I feel my work is less spiritual than church ministry?","prob":"Do I overwork and forget that \"stopping when it is time to stop\" is also a commandment?","act":"The one thing I will do this week (for example: before work say Col 3:23, and hand the finished work to the Lord):"}}},"L52":{"zh":{"quiz":[{"q":"創2:18「那人獨居不好」是在什麼時候說的？","o":["洪水之後","犯罪之前，世界還沒有罪","犯罪之後","出埃及之後"],"a":1,"e":"所以我會孤單、我需要人，不是我的毛病，是我被造的方式。"},{"q":"加6:2「重擔要互相擔當」與加6:5「各人必擔當自己的擔子」如何並存？","o":["互相矛盾","重擔（過重的）互相擔，擔子（自己的責任）自己擔——要擔該擔的，不該我擔的還給它的主人","只有第二句有效","只有第一句有效"],"a":1,"e":"我可以說「這是你自己的事」，同時仍願意擔別人壓不住的重擔。"},{"q":"獨處與孤立的差別是什麼？","o":["沒有差別","獨處是為了回到關係中；孤立是為了躲起來","孤立是靈修","獨處是罪"],"a":1,"e":"路5:16 耶穌退到曠野禱告；箴18:1 離群的求自己的心願。"},{"q":"我被人傷過，不敢再靠近誰，本課怎麼說？","o":["要對所有人敞開","不需要任何人","孤立最安全","我不需要對所有人敞開，但需要一到兩個可以說真話的人"],"a":3,"e":"取消需要，不是無己，是自我保護（約壹4:20）。"}],"hw":{"see":"我是否曾把「取消需要」當成「無己」？","prob":"我有沒有一到兩個可以說真話的人？","act":"這週我要做的一件事（例如：主動聯絡一位可以說真話的人，說一件真實的事）："}},"en":{"quiz":[{"q":"When was \"it is not good for the man to be alone\" (Gen 2:18) said?","o":["After the flood","After the exodus","Before the fall, when the world had no sin","After the fall"],"a":2,"e":"So my loneliness and my need for people are not my defect but the way I was made."},{"q":"How do Gal 6:2, \"bear one another's burdens,\" and Gal 6:5, \"each will bear his own load,\" coexist?","o":["Only the first is valid","They contradict","Heavy burdens are borne together, one's own load (responsibility) by oneself: carry what is mine and return what is not to its owner","Only the second is valid"],"a":2,"e":"I can say \"this is your own matter\" while still being willing to carry what another cannot bear alone."},{"q":"What is the difference between solitude and isolation?","o":["Solitude is for returning to relationship; isolation is for hiding","No difference","Solitude is sin","Isolation is devotion"],"a":0,"e":"Luke 5:16: Jesus withdrew to pray; Prov 18:1: one who isolates himself seeks his own desire."},{"q":"I have been hurt and dare not come close to anyone. What does the lesson say?","o":["Isolation is safest","I need no one","I need not open to everyone but need one or two people who can hear the truth","Open to everyone"],"a":2,"e":"Cancelling need is not selflessness but self-protection (1 John 4:20)."}],"hw":{"see":"Have I treated \"cancelling need\" as \"selflessness\"?","prob":"Do I have one or two people to whom I can tell the truth?","act":"The one thing I will do this week (for example: contact someone I can tell the truth to and say one real thing):"}}},"L53":{"zh":{"quiz":[{"q":"詩8:3-4「人算什麼」，本課說這兩件事同時是真的？","o":["我很大；神很小","我很小，而那位造星宿的竟然走過來看我","我不重要","神不在乎人"],"a":1,"e":"有限不是缺陷，是受造的本分；神所看重的，正是這個有限的你。"},{"q":"林後4:7「寶貝放在瓦器裡」是為了什麼？","o":["要隱藏寶貝","瓦器很貴","要顯明這莫大的能力是出於神，不是出於我們","瓦器不會壞"],"a":2,"e":"這是刻意的安排；所以我可以說「我做不到」，可以取捨、休息、老去。"},{"q":"「人定勝天」「只要努力就能」，本課怎麼看？","o":["放棄就好","完全正確","與聖經的有限觀不同；承認有限不是放棄，是受造的本分（詩90:12）","只要有信心就能"],"a":2,"e":"求神指教我們怎樣數算自己的日子，好叫我們得著智慧的心。"},{"q":"「人算什麼」的最終答案是什麼？","o":["科學的結論","一段關於我的論述","一套哲學","一個人——那位成為比天使小一點的耶穌（來2:6-9）"],"a":3,"e":"詩8 的人，在耶穌身上得到完全應驗。"}],"hw":{"see":"我是否常把自己的有限（累、老、忘記）當成缺陷，而羞愧？","prob":"我是否在「承認有限」與「放棄」之間分不清？","act":"這週我要做的一件事（例如：取捨一件做不完的事，對自己說「這是受造的本分」）："}},"en":{"quiz":[{"q":"Ps 8:3-4, \"what is man.\" The lesson says which two things are both true?","o":["I am great; God is small","I am small, and the One who made the stars came to look at me","I do not matter","God does not care about people"],"a":1,"e":"Limitation is not a defect but the creature's place; what God values is precisely this limited you."},{"q":"Why is the \"treasure in jars of clay\" (2 Cor 4:7)?","o":["Clay jars never break","To hide the treasure","To show that the surpassing power belongs to God and not to us","Clay jars are costly"],"a":2,"e":"It is deliberate; so I can say \"I cannot,\" choose, rest and grow old."},{"q":"How does the lesson see \"man conquers nature\" and \"effort can do anything\"?","o":["Entirely right","Only faith can","Different from Scripture's view of limit; admitting limit is not giving up but the creature's place (Ps 90:12)","Just give up"],"a":2,"e":"Teach us to number our days that we may get a heart of wisdom."},{"q":"What is the final answer to \"what is man\"?","o":["A scientific conclusion","A man: Jesus, who was made a little lower than the angels (Heb 2:6-9)","A philosophy","A discourse about me"],"a":1,"e":"The man of Psalm 8 is fully fulfilled in Jesus."}],"hw":{"see":"Do I often feel ashamed of my limits (tiredness, age, forgetting) as if they were defects?","prob":"Can I tell \"admitting limits\" from \"giving up\"?","act":"The one thing I will do this week (for example: set aside one task I cannot finish and say to myself \"this is the creature's place\"):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

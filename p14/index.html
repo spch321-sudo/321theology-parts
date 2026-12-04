@@ -1045,6 +1045,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1059,6 +1060,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -8119,6 +8121,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L92":{"zh":{"quiz":[{"q":"聖靈是一股能力，還是一位？","o":["天使的一種","我心裡的感覺","一股力量","一位——祂會說話、會禁止、會擔憂；祂是「祂」，不是「它」"],"a":3,"e":"徒13:2 聖靈說；弗4:30 不要叫神的聖靈擔憂。"},{"q":"聖經如何顯明聖靈是神？","o":["欺哄聖靈就是欺哄神（徒5:3-4）；並與父、子同列（太28:19；林後13:14）","只因教會規定","因為祂是最大的天使","聖經從未暗示"],"a":0,"e":"林前2:10-11 惟有神的靈知道神的事。"},{"q":"我怎樣認識聖靈，而不以感覺定義祂？","o":["憑感覺","憑異象","用聖經認識祂；我的感覺會變，祂不會變","憑別人的見證"],"a":2,"e":"約16:13-14 祂不是憑自己說的。"},{"q":"聖靈來是為了什麼？如何分辨「感動」？","o":["為了榮耀基督；凡叫我離開基督的「感動」，都不是祂","為了顯揚自己","為了滿足我的願望","為了叫我與人比較"],"a":0,"e":"約16:14 他要榮耀我；約壹4:1-2 試驗那些靈。"}],"hw":{"see":"我平時把聖靈當作「一股力量」，還是「一位」可以向祂說話的神？","prob":"我是否用感覺來定義聖靈？有沒有不經察驗就把某個感動當作祂？","act":"這週我要做的一件事（例如：每天用一分鐘，直接對聖靈說話，並問「祢要我看見基督的什麼？」）："}},"en":{"quiz":[{"q":"Is the Holy Spirit a force, or a Person?","o":["A feeling in my heart","A kind of angel","A Person: he speaks, forbids and grieves; he is \"he\", not \"it\"","A force"],"a":2,"e":"Acts 13:2: the Holy Spirit said; Eph 4:30: do not grieve the Holy Spirit of God."},{"q":"How does Scripture show that the Spirit is God?","o":["It never hints at it","Because he is the greatest angel","Lying to the Spirit is lying to God (Acts 5:3-4); he is named with Father and Son (Matt 28:19; 2 Cor 13:14)","Only because the church decreed it"],"a":2,"e":"1 Cor 2:10-11: no one comprehends the thoughts of God except the Spirit of God."},{"q":"How do I know the Spirit without defining him by feeling?","o":["By feeling","By Scripture; my feelings change, he does not","By visions","By others' testimonies"],"a":1,"e":"John 16:13-14: he will not speak on his own."},{"q":"Why does the Spirit come, and how do I discern a \"prompting\"?","o":["To glorify Christ; any \"prompting\" that draws me from Christ is not him","To make me compare with others","To satisfy my wishes","To exalt himself"],"a":0,"e":"John 16:14: he will glorify me; 1 John 4:1-2: test the spirits."}],"hw":{"see":"Do I treat the Spirit as a \"force\" or as a \"Person\" I can speak to?","prob":"Do I define the Spirit by feeling? Have I taken a prompting as his without testing?","act":"The one thing I will do this week (for example: speak to the Spirit for one minute each day and ask \"what do you want me to see of Christ?\"):"}}},"L93":{"zh":{"quiz":[{"q":"舊約的「耶和華的靈」與新約的聖靈是什麼關係？","o":["是兩位不同的靈","同一位——運行在水面的靈、臨到大衛的靈、住在耶穌身上的靈","舊約人沒有靈","舊約只是能力"],"a":1,"e":"創1:2；賽11:2；路4:18-19。"},{"q":"耶穌為何需要「被聖靈充滿」？","o":["祂不夠神","那只是象徵","祂需要補充力量","祂以人子的身分得勝；祂沒有走一條我走不了的路"],"a":3,"e":"路4:1,14；徒10:38 神怎樣以聖靈與能力膏拿撒勒人耶穌。"},{"q":"摩西說「惟願耶和華的百姓都受感說話」，如何實現？","o":["只實現在先知身上","在基督裡成就——包括我","沒有實現","只實現在使徒身上"],"a":1,"e":"民11:29；珥2:28-29。"},{"q":"聖靈的澆灌是給誰的？","o":["只給祭司","僕人和使女，凡有血氣的","屬靈階層","只給最敬虔的人"],"a":1,"e":"珥2:28-29 我要將我的靈澆灌凡有血氣的。"}],"hw":{"see":"我是否把聖靈的工作想成只屬於「特別的人」？","prob":"耶穌在曠野得勝是靠聖靈，我是否因此看見自己也有出路？","act":"這週我要做的一件事（例如：讀路4:1-14，寫下耶穌是如何靠聖靈與話語得勝，並用在我最近的試探上）："}},"en":{"quiz":[{"q":"How are the \"Spirit of the Lord\" in the OT and the Holy Spirit in the NT related?","o":["OT people had no Spirit","Two different spirits","The same Spirit: who hovered over the waters, came on David, rested on Jesus","In the OT he was only a power"],"a":2,"e":"Gen 1:2; Isa 11:2; Luke 4:18-19."},{"q":"Why did Jesus need to be \"filled with the Spirit\"?","o":["He needed recharging","He was not God enough","He triumphed as the Son of Man; he walked no road I cannot walk","It was only symbolic"],"a":2,"e":"Luke 4:1, 14; Acts 10:38: God anointed Jesus of Nazareth with the Holy Spirit and power."},{"q":"How is Moses' wish \"that all the Lord's people were prophets\" fulfilled?","o":["Not fulfilled","Fulfilled in Christ, including me","Only in prophets","Only in apostles"],"a":1,"e":"Num 11:29; Joel 2:28-29."},{"q":"For whom is the outpouring of the Spirit?","o":["Priests only","Servants and maidservants, all flesh","A spiritual elite","The most devout only"],"a":1,"e":"Joel 2:28-29: I will pour out my Spirit on all flesh."}],"hw":{"see":"Do I think the Spirit's work belongs only to \"special people\"?","prob":"Seeing that Jesus triumphed in the wilderness by the Spirit, do I see a way out for myself?","act":"The one thing I will do this week (for example: read Luke 4:1-14, write how Jesus overcame by the Spirit and the word, and apply it to my recent temptation):"}}},"L94":{"zh":{"quiz":[{"q":"我信主的時候，聖靈已經住在我裡面了嗎？","o":["是——祂是印記，不是進階裝備","要等受洗後","要有特別感覺","還要另外求才會來"],"a":0,"e":"羅8:9；弗1:13-14。"},{"q":"判斷「我有沒有聖靈」的標準是什麼？","o":["說方言","我屬不屬基督（羅8:9）","行神蹟","某種感覺"],"a":1,"e":"人若沒有基督的靈，就不是屬基督的。"},{"q":"五旬節的經歷，我要複製嗎？","o":["每個人都要","只有使徒才有","不用——那是被高舉的基督完成的事，祂澆灌下來的我已經領受了","要禁食等候"],"a":2,"e":"徒2:33；林前12:13 我們都從一位聖靈受洗。"},{"q":"我受洗時沒有感覺，聖靈真的在嗎？","o":["在——祂的內住靠基督的應許，不靠感覺","要重新悔改","不在","要再受一次"],"a":0,"e":"徒2:38-39；加4:6 神差他兒子的靈進入你們的心。"}],"hw":{"see":"我是否一直在等聖靈「搬進來」，而不是學習與祂同住？","prob":"我是否曾把「有沒有感覺」當作「有沒有聖靈」？","act":"這週我要做的一件事（例如：讀林前6:19-20，每天對祂說「謝謝你住在我裡面」，並在做決定前停一停問祂）："}},"en":{"quiz":[{"q":"When I believed, was the Holy Spirit already dwelling in me?","o":["I must ask separately for him to come","Only after baptism","Only with a special feeling","Yes: he is a seal, not an upgrade"],"a":3,"e":"Rom 8:9; Eph 1:13-14."},{"q":"What is the test of \"whether I have the Spirit\"?","o":["Working miracles","Speaking in tongues","A feeling","Whether I belong to Christ (Rom 8:9)"],"a":3,"e":"Anyone who does not have the Spirit of Christ does not belong to him."},{"q":"Must I reproduce Pentecost?","o":["No: it is what the exalted Christ accomplished, and I have already received what he poured out","I must fast and wait","Only apostles had it","Everyone must"],"a":0,"e":"Acts 2:33; 1 Cor 12:13: we were all baptised in one Spirit."},{"q":"I felt nothing at baptism; is the Spirit really in me?","o":["I must repent again","No","I must be baptised again","Yes: his indwelling rests on Christ's promise, not on feeling"],"a":3,"e":"Acts 2:38-39; Gal 4:6: God sent the Spirit of his Son into our hearts."}],"hw":{"see":"Am I waiting for the Spirit to \"move in\" instead of learning to live with him?","prob":"Have I ever taken \"whether I feel something\" as \"whether I have the Spirit\"?","act":"The one thing I will do this week (for example: read 1 Cor 6:19-20, say each day \"thank you for dwelling in me,\" and pause to ask him before decisions):"}}},"L95":{"zh":{"quiz":[{"q":"聖靈引導的方向永遠是什麼？","o":["別人的期待","我的成功","我的舒適","榮耀基督，所以祂的聲音經得起察驗"],"a":3,"e":"約16:13-14；帖前5:21 凡事察驗。"},{"q":"「察驗」是不信、是銷滅聖靈的感動嗎？","o":["不是——察驗是尊重；不銷滅感動，也不照單全收","是","是，要靠理性取代","是，應該照單全收"],"a":0,"e":"帖前5:19-21；約壹4:1。"},{"q":"「神告訴我」這句話該怎麼用？","o":["用來要求別人順服","用來結束討論","是一句要被察驗的話；對別人的人生，我不替神說話","不要用"],"a":2,"e":"徒15:28 聖靈和我們定意——主詞是「聖靈和我們」。"},{"q":"被聖靈引導的第一件事是什麼？","o":["給我異象","讓我得財富","治死我的罪、結出祂的果子","替我選路"],"a":2,"e":"羅8:13-14；加5:16-18。"}],"hw":{"see":"我曾把「神告訴我」當成沒有人可以質疑的話嗎？","prob":"我是否因為怕「銷滅聖靈」，不敢察驗任何感動？","act":"這週我要做的一件事（例如：在一個感動上，用聖經、群體、動機三方面察驗並寫下來）："}},"en":{"quiz":[{"q":"What is the Spirit's guidance always aimed at?","o":["My comfort","Glorifying Christ, so his voice can stand testing","Others' expectations","My success"],"a":1,"e":"John 16:13-14; 1 Thess 5:21: test everything."},{"q":"Is \"testing\" unbelief or quenching the Spirit?","o":["Yes, accept everything","No: testing is respect; do not quench, and do not swallow everything","Yes","Yes, reason must replace him"],"a":1,"e":"1 Thess 5:19-21; 1 John 4:1."},{"q":"How should \"God told me\" be used?","o":["To demand others' obedience","As a statement to be tested; I do not speak for God over another's life","To end discussion","Never use it"],"a":1,"e":"Acts 15:28: it seemed good to the Holy Spirit and to us: the subject is \"the Spirit and us.\""},{"q":"What is the first thing being led by the Spirit does?","o":["Gives me visions","Chooses my path","Gives me wealth","Puts my sin to death and bears his fruit"],"a":3,"e":"Rom 8:13-14; Gal 5:16-18."}],"hw":{"see":"Have I used \"God told me\" as something no one may question?","prob":"Do I fear \"quenching the Spirit\" so much that I dare not test any prompting?","act":"The one thing I will do this week (for example: test one prompting by Scripture, community and motive, and write it down):"}}},"L96":{"zh":{"quiz":[{"q":"恩賜是怎麼來的？","o":["聖靈隨己意分給各人","我掙來的","靠操練換來","靠按立得到"],"a":0,"e":"林前12:11。"},{"q":"聖靈顯在各人身上是為了什麼？","o":["排名","證明我屬靈","榮耀自己","叫人得益處——恩賜的方向是身體，不是我"],"a":3,"e":"林前12:7；彼前4:10-11。"},{"q":"沒有明顯恩賜的人，是不是不屬靈？","o":["不是——沒有肢體可以說「我不屬乎身子」，也沒有肢體可以說「我用不著你」","是","是，要降級","是，要補求"],"a":0,"e":"林前12:15,21,22。"},{"q":"恩賜若沒有愛呢？","o":["仍然很好","就算不得甚麼——愛是更妙的道","不重要","更有效"],"a":1,"e":"林前13:1-2,13。"}],"hw":{"see":"我有沒有用恩賜來排名，自己或別人？","prob":"我有沒有把自己的恩賜看成是「我的」，而不是「為身體的」？","act":"這週我要做的一件事（例如：問一位弟兄姊妹「你覺得我哪方面幫助了你？」，並用同樣的話祝福他）："}},"en":{"quiz":[{"q":"Where do gifts come from?","o":["Exchanged for training","Gained by ordination","The Spirit distributes them to each as he wills","I earn them"],"a":2,"e":"1 Cor 12:11."},{"q":"Why is the manifestation of the Spirit given to each?","o":["To prove I am spiritual","To rank","For the common good: gifts are aimed at the body, not me","To glorify myself"],"a":2,"e":"1 Cor 12:7; 1 Pet 4:10-11."},{"q":"Is one without a visible gift unspiritual?","o":["Yes, and must ask more","Yes, and demoted","Yes","No: no member can say \"I do not belong to the body,\" nor \"I have no need of you\""],"a":3,"e":"1 Cor 12:15, 21, 22."},{"q":"What of gifts without love?","o":["Unimportant","Still fine","More effective","I am nothing: love is the more excellent way"],"a":3,"e":"1 Cor 13:1-2, 13."}],"hw":{"see":"Do I rank people, myself or others, by gifts?","prob":"Do I see my gift as \"mine\" rather than \"for the body\"?","act":"The one thing I will do this week (for example: ask a brother or sister \"where have I helped you?\" and bless them in the same way):"}}},"L97":{"zh":{"quiz":[{"q":"「被聖靈充滿」是什麼？","o":["給全教會的、現在式的、被動的命令——讓祂充滿","一次性經驗","一種感覺","只給領袖"],"a":0,"e":"弗5:18。"},{"q":"充滿的結果在哪裡？","o":["只在聚會中","在我們中間——彼此對說、常常感謝、彼此順服","在神蹟上","只在我裡面"],"a":1,"e":"弗5:19-21。"},{"q":"聖靈的果子是單數，說明什麼？","o":["九樣是一串，是長出來的，不是做出來的","只有愛是果子","九項作業要逐一練","果子靠修養"],"a":0,"e":"加5:22-23；約15:4-5。"},{"q":"枝子的工作是什麼？","o":["修剪自己","比較別的枝子","努力結果子","常在葡萄樹上；結果子是祂的事，榮耀是父的"],"a":3,"e":"約15:4-5,8。"}],"hw":{"see":"我是在努力「練」忍耐，還是在學習「常在」祂裡面？","prob":"我的「彼此順服」，有沒有變成「你要順服」？","act":"這週我要做的一件事（例如：每天讀約15:4-5，說「我常在你裡面，結果子是祢的事」，並在一件事上先順服別人）："}},"en":{"quiz":[{"q":"What is \"being filled with the Spirit\"?","o":["A feeling","Only for leaders","A command to the whole church, present tense and passive: let him fill you","A one-time experience"],"a":2,"e":"Eph 5:18."},{"q":"Where is the result of being filled?","o":["Only inside me","Among us: speaking to one another, giving thanks always, submitting to one another","Only in meetings","In miracles"],"a":1,"e":"Eph 5:19-21."},{"q":"What does \"fruit\" being singular show?","o":["Fruit comes by self-cultivation","Only love is fruit","Nine assignments to practise one by one","The nine are one cluster, grown not made"],"a":3,"e":"Gal 5:22-23; John 15:4-5."},{"q":"What is the branch's work?","o":["Strive to bear fruit","Compare with other branches","Prune itself","Abide in the vine; fruit is his work, glory is the Father's"],"a":3,"e":"John 15:4-5, 8."}],"hw":{"see":"Am I striving to \"practise\" patience, or learning to \"abide\" in him?","prob":"Has my \"submitting to one another\" turned into \"you must submit\"?","act":"The one thing I will do this week (for example: read John 15:4-5 daily, say \"I abide in you; fruit is your work,\" and yield first to someone in one matter):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

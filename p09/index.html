@@ -1044,6 +1044,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1058,6 +1059,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -8107,6 +8109,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L54":{"zh":{"quiz":[{"q":"本課說罪的本質最先是什麼？","o":["不信神的良善","做了壞事","違反規則","軟弱"],"a":0,"e":"罪不是先做錯事，是先不信神的良善（羅1:21；約16:9「為罪，是因他們不信我」）。"},{"q":"蛇的第一步（創3:1）是怎麼開始的？","o":["直接叫人吃果子","否認神存在","威脅人","先讓人覺得神很吝嗇：「神豈是真說不許你們吃園中所有樹上的果子嗎？」"],"a":3,"e":"園中各樣樹上的果子都可以吃（創2:16-17），蛇卻把神說成只有禁止。"},{"q":"驕傲、恐懼、羞恥、自我保護四張臉底下是什麼？","o":["性格的差異","同一件事：我不相信祂是好的","四種不同的罪","外在環境"],"a":1,"e":"所以要問的不只是「我做錯了什麼」，更是「我不相信祂的哪一件事」。"},{"q":"創3 的咒詛中間，神給了什麼？","o":["應許——女人的後裔要傷蛇的頭（創3:15）","赦免所有人","沒有任何話","新的律法"],"a":0,"e":"羅5:8 在我還作罪人的時候，基督為我死了。"}],"hw":{"see":"我現在不相信神的哪一件事？在這件事上，我心裡的「蛇的話」是什麼？","prob":"我的驕傲、恐懼、羞恥或自我保護，哪一張臉最常出現？","act":"這週我要做的一件事（例如：把「我不相信祂是好的」的一件事寫下來，對照創2:16 讀一遍）："}},"en":{"quiz":[{"q":"What does the lesson say is first in the nature of sin?","o":["Breaking rules","Weakness","Not believing God is good","Doing wrong"],"a":2,"e":"Sin is not first doing wrong but first not believing God's goodness (Rom 1:21; John 16:9, \"because they do not believe in me\")."},{"q":"How does the serpent's first step (Gen 3:1) begin?","o":["First makes them feel God is stingy: \"Did God really say you shall not eat from any tree?\"","Tells them directly to eat the fruit","Threatens them","Denies God exists"],"a":0,"e":"They could eat from every tree in the garden (Gen 2:16-17); the serpent made God sound only prohibiting."},{"q":"What lies beneath the four faces of pride, fear, shame and self-protection?","o":["Four different sins","Outside circumstances","Differences of temperament","One thing: I do not believe he is good"],"a":3,"e":"So the question is not only \"what did I do wrong\" but \"what about him do I not believe.\""},{"q":"What does God give in the midst of the curse in Gen 3?","o":["A new law","No word at all","Forgiveness for all","A promise: the woman's offspring will bruise the serpent's head (Gen 3:15)"],"a":3,"e":"Rom 5:8: while I was still a sinner, Christ died for me."}],"hw":{"see":"What is the one thing about God I do not now believe? What is the \"serpent's word\" in my heart about it?","prob":"Which face appears most in me: pride, fear, shame or self-protection?","act":"The one thing I will do this week (for example: write down one thing about which I do not believe he is good and read Gen 2:16 against it):"}}},"L55":{"zh":{"quiz":[{"q":"本課說人的問題不只是什麼？","o":["做錯了事","環境不好","不只是我做了什麼，是我是什麼——所以需要的不是更好的資訊，是新的生命","知識不夠"],"a":2,"e":"弗2:1「你們死在過犯罪惡之中，他叫你們活過來」——第一節不是句號，是逗號。"},{"q":"「江山易改，本性難移」，本課怎麼回應？","o":["本性難移是真的，所以神沒有叫我移，祂要給我一顆新的心（結36:26）","對，我就是這樣了","只要努力就能改","本性不重要"],"a":0,"e":"約3:3 人若不重生，就不能見神的國；「我就是這種人」不是我的結論。"},{"q":"「大家都有罪」可以怎麼用？","o":["用來要求別人原諒","用來抵銷具體的惡","用來安慰加害者","永遠不能用來抵銷任何一件具體的惡"],"a":3,"e":"原罪說明人的處境，不取消具體罪行的責任（出34:7）。"},{"q":"羅5:12,18-19 的亞當與基督，說明什麼？","o":["基督不能代表人","罪不是遺傳","因一人的悖逆眾人成為罪人，因一人的順從眾人成為義——我們都在其中，也都有出路","只有亞當重要"],"a":2,"e":"詩51:5 「我是在罪孽裡生的」；詩51:10「為我造清潔的心」。"}],"hw":{"see":"我心裡有哪一句「我就是這種人」，是我以為改不了的？","prob":"我是否曾用「大家都一樣」替自己或別人的具體過錯開脫？","act":"這週我要做的一件事（例如：把那句「我就是這種人」改寫成「這是我的老毛病，而我還在被醫治」）："}},"en":{"quiz":[{"q":"What does the lesson say the human problem is not only?","o":["A bad environment","Insufficient knowledge","Not only what I have done but what I am; so what I need is not better information but new life","Doing wrong"],"a":2,"e":"Eph 2:1, \"you were dead in trespasses and sins... but God made us alive\": the first verse is not a full stop but a comma."},{"q":"How does the lesson respond to \"a leopard cannot change its spots\"?","o":["It is true that nature is hard to change, so God did not tell me to change it; he will give me a new heart (Ezek 36:26)","Just try harder","True, I am just like this","Nature does not matter"],"a":0,"e":"John 3:3: unless one is born again he cannot see the kingdom; \"I am just this kind of person\" is not my conclusion."},{"q":"How may \"everyone has sin\" be used?","o":["To demand others forgive","To comfort the wrongdoer","It may never be used to cancel any specific wrong","To cancel a specific wrong"],"a":2,"e":"Original sin describes the human condition; it does not cancel responsibility for specific acts (Exod 34:7)."},{"q":"What do Adam and Christ in Rom 5:12, 18-19 show?","o":["Christ cannot represent people","Only Adam matters","Through one man's disobedience many were made sinners, through one man's obedience many made righteous: we are all in it, and all have a way out","Sin is not inherited"],"a":2,"e":"Ps 51:5 \"I was brought forth in iniquity\"; Ps 51:10 \"create in me a clean heart.\""}],"hw":{"see":"Which \"I am just this kind of person\" do I believe cannot change?","prob":"Have I used \"everyone is the same\" to excuse a specific wrong of mine or another's?","act":"The one thing I will do this week (for example: rewrite that sentence as \"this is my old weakness, and I am still being healed\"):"}}},"L56":{"zh":{"quiz":[{"q":"「全然敗壞」說的是什麼？","o":["只影響意志","範圍——罪影響了我的每一部分，但不表示每一部分都壞到極點","只影響行為","程度——人壞到不能再壞"],"a":1,"e":"它說的是範圍，不是程度。"},{"q":"未信主的人做的善事，本課怎麼看？","o":["比信徒的更好","是真的善，只是它救不了人；神的形像沒有從任何人身上被取消","都是假的","與神無關"],"a":1,"e":"太7:11 「你們雖然不好，尚且知道拿好東西給兒女」；太5:45 日頭照好人也照歹人。"},{"q":"約6:44 說人到基督這裡來，需要什麼？","o":["教會的邀請","父的吸引","自己的努力","好的行為"],"a":1,"e":"羅8:7；林前2:14——人靠自己不能；所以全然敗壞不會養出對非信徒的優越感。"},{"q":"「我需要救主，但我不是垃圾」，這兩句話的關係是？","o":["兩句都是真的","互相矛盾","只有第二句真","只有第一句真"],"a":0,"e":"我不是不夠好，我是方向錯了；而我沒有比任何人強——「本為可怒之子，和別人一樣」（弗2:3）。"}],"hw":{"see":"我對未信主的親友，有沒有一種「我比他們好」的優越感？","prob":"我是否把自己的善行當成可以救我的東西？","act":"這週我要做的一件事（例如：肯定一位未信主的人身上一個真實的善，並感謝神）："}},"en":{"quiz":[{"q":"What does \"total depravity\" speak of?","o":["Degree: people are as bad as can be","Only the will","Extent: sin affects every part of me, but not that every part is utterly bad","Only behaviour"],"a":2,"e":"It speaks of extent, not degree."},{"q":"How does the lesson see the good deeds of unbelievers?","o":["All fake","Unrelated to God","Better than believers'","Real goodness, only it cannot save; God's image has not been removed from anyone"],"a":3,"e":"Matt 7:11, \"you, being evil, know how to give good gifts\"; Matt 5:45: the sun rises on the evil and the good."},{"q":"What does John 6:44 say is needed for a person to come to Christ?","o":["His own effort","The Father's drawing","The church's invitation","Good deeds"],"a":1,"e":"Rom 8:7; 1 Cor 2:14: people cannot by themselves; so total depravity does not breed superiority over unbelievers."},{"q":"What is the relation of \"I need a Saviour\" and \"I am not trash\"?","o":["Both are true","Only the second is true","They contradict","Only the first is true"],"a":0,"e":"I am not not-good-enough; I am facing the wrong way; and I am no better than anyone, \"by nature children of wrath, like the rest\" (Eph 2:3)."}],"hw":{"see":"Do I feel \"I am better than they\" toward unbelieving relatives and friends?","prob":"Do I treat my good deeds as something that can save me?","act":"The one thing I will do this week (for example: affirm one real good in an unbeliever and thank God for it):"}}},"L57":{"zh":{"quiz":[{"q":"耶2:13 說百姓做了「兩件」惡事是什麼？","o":["背叛君王與背叛祭司","離棄活水的泉源，為自己鑿出破裂不能存水的池子","不奉獻與不禱告","拜偶像與不守安息日"],"a":1,"e":"離開泉源，而且自己挖了一個池子；池子最大的問題不是它是假的，是它裝不住。"},{"q":"本課怎麼定義偶像？","o":["任何我喜歡的東西","只有金錢","廟裡的神像","把生命的重量放錯了地方——被我當作安全、價值或意義來源的東西"],"a":3,"e":"西3:5「貪婪就與拜偶像一樣」；結14:3「將假神接到心裡」。"},{"q":"詩115:8「造他的要和他一樣」的提醒是什麼？","o":["偶像不會改變人","我會變得像我所敬拜的，所以改變不靠咬牙，靠轉向","要避免看偶像","偶像有能力"],"a":1,"e":"轉向那活水的泉源。"},{"q":"「愛我的家人」與「偶像」的界線在哪？","o":["愛家人不是偶像；把我的價值放在他們身上才是","愛家人就是偶像","不可以愛家人","家人比神重要"],"a":0,"e":"我不需要任何人成為我的神；太6:24 不能又事奉神又事奉瑪門。"}],"hw":{"see":"我的安全感、價值或意義，現在掛在哪些「池子」上？","prob":"我已經不拜廟裡的神像了，但我的心還把什麼接到心裡？","act":"這週我要做的一件事（例如：寫下三個我最怕失去的東西，問「它是我的泉源，還是池子？」）："}},"en":{"quiz":[{"q":"What are the \"two evils\" in Jer 2:13?","o":["Not giving and not praying","Forsaking the spring of living water and cutting out broken cisterns that cannot hold water","Betraying the king and the priests","Idolatry and breaking the Sabbath"],"a":1,"e":"They left the spring and dug a cistern of their own; the cistern's biggest problem is not that it is fake but that it cannot hold."},{"q":"How does the lesson define an idol?","o":["A statue in a temple","Anything I like","Only money","Putting life's weight in the wrong place: whatever I treat as the source of security, worth or meaning"],"a":3,"e":"Col 3:5, \"covetousness is idolatry\"; Ezek 14:3, \"taken their idols into their hearts.\""},{"q":"What does Ps 115:8, \"those who make them become like them,\" remind us?","o":["Idols do not change people","Avoid looking at idols","Idols have power","I become like what I worship, so change comes by turning, not by gritting teeth"],"a":3,"e":"Turn to the spring of living water."},{"q":"Where is the line between \"loving my family\" and \"idol\"?","o":["Do not love family","Family is more important than God","Loving family is idolatry","Loving family is not an idol; placing my worth on them is"],"a":3,"e":"I need no one to be my god; Matt 6:24: you cannot serve God and money."}],"hw":{"see":"On which \"cisterns\" do my security, worth or meaning now hang?","prob":"I no longer bow to temple statues, but what do I still take into my heart?","act":"The one thing I will do this week (for example: write down the three things I most fear losing and ask \"is it my spring or a cistern?\"):"}}},"L58":{"zh":{"quiz":[{"q":"罪咎與羞恥的差別是什麼？","o":["沒有差別","罪咎是情緒，羞恥是事實","罪咎說「我做錯了」，需要赦免；羞恥說「我就是錯的」，需要被遮蓋、被穿上","羞恥是罪，罪咎不是"],"a":2,"e":"福音兩樣都要處理，順序、語氣、處方都不同。"},{"q":"創3 中羞恥與認罪的先後是什麼？","o":["先認罪，後羞恥","羞恥先於認罪——人先躲藏，神先呼喚「你在哪裡？」","兩者同時","神先責備"],"a":1,"e":"創3:7-10。"},{"q":"創3:21 神為亞當夏娃做皮子衣服，意義是什麼？","o":["是懲罰","神親自遮蓋他們的羞恥——我不必再自己想辦法躲藏","只是保暖","要他們自己縫衣"],"a":1,"e":"加3:27 受洗歸入基督的，都是披戴基督了；路15:22 父命人拿出最好的袍子給他穿上。"},{"q":"對背負羞恥的人說「你要謙卑」，可能造成什麼？","o":["對有些人造成更深的傷害；他需要的是被穿上，不是被指責","沒有影響","使他更屬靈","一定有幫助"],"a":0,"e":"來12:2 耶穌輕看羞辱，忍受了十字架。"}],"hw":{"see":"我心裡「我就是不好」的聲音，是罪咎，還是羞恥？","prob":"我是否曾用公開指出別人的錯，來顯得屬靈？","act":"這週我要做的一件事（例如：讀創3:21 與路15:22，讓神穿上我的羞恥，並對一位可信的人說出來）："}},"en":{"quiz":[{"q":"What is the difference between guilt and shame?","o":["Guilt says \"I did wrong\" and needs forgiveness; shame says \"I am wrong\" and needs to be covered and clothed","Shame is sin, guilt is not","Guilt is emotion, shame is fact","No difference"],"a":0,"e":"The gospel must address both, with different order, tone and remedy."},{"q":"What is the order of shame and confession in Gen 3?","o":["Shame precedes confession: people hide first, God calls first, \"Where are you?\"","Confession first, then shame","God rebukes first","At the same time"],"a":0,"e":"Gen 3:7-10."},{"q":"What does God making garments of skin for Adam and Eve (Gen 3:21) mean?","o":["A punishment","Just for warmth","God himself covers their shame: I need no longer find ways to hide","They had to sew their own clothes"],"a":2,"e":"Gal 3:27: all baptised into Christ have put on Christ; Luke 15:22: the father has the best robe put on him."},{"q":"What may \"you must be humble\" cause when said to someone carrying shame?","o":["Surely help","No effect","Make him more spiritual","Deeper wounding for some; he needs to be clothed, not accused"],"a":3,"e":"Heb 12:2: Jesus despised the shame and endured the cross."}],"hw":{"see":"Is the \"I am just bad\" voice in me guilt or shame?","prob":"Have I pointed out others' faults publicly to look spiritual?","act":"The one thing I will do this week (for example: read Gen 3:21 and Luke 15:22, let God clothe my shame, and tell one trusted person):"}}},"L59":{"zh":{"quiz":[{"q":"「結構性的罪」是什麼意思？","o":["只是別人的罪","沒有人需要負責的罪","沒有一個人動手，但所有人都在裡面；它不取消任何一個人的責任","社會的錯，與我無關"],"a":2,"e":"罪不只長在心裡，也會被寫進制度、習慣與文化裡（賽10:1-2；摩5:11-12）。"},{"q":"但以理沒犯大罪，為什麼禱告說「我們犯罪作孽」（但9:5）？","o":["他不誠實","這是禮儀","他在替別人頂罪","他與百姓認同——「我是嘴唇不潔的人，又住在嘴唇不潔的民中」"],"a":3,"e":"賽6:5 同樣。"},{"q":"結18:20「兒子必不擔當父親的罪孽」，對「世代咒詛」說明什麼？","o":["祖先的罪責由我擔","家族的模式是真的需要面對，但那個罪責不是我的","要為祖先認罪才得自由","祖先沒有影響"],"a":1,"e":"出20:5-6 與結18:20 要並讀；彼前1:18-19 我們被贖，脫離祖宗傳下來的虛妄。"},{"q":"面對結構的問題，本課的次序是什麼？","o":["先責怪體制","先沉默","先逃離","先問「我這裡有沒有需要悔改的」，再問「這裡面有沒有結構的問題」"],"a":3,"e":"沉默不是中立，沉默是參與；結構的罪不取消我的責任。"}],"hw":{"see":"我有沒有一件事，我沒有動手，卻一直在裡面得好處？","prob":"我是否曾用「這是制度的問題」來躲開自己的責任？","act":"這週我要做的一件事（例如：讀彌6:8，寫下我能在自己的位置上行公義的一件具體事）："}},"en":{"quiz":[{"q":"What does \"structural sin\" mean?","o":["Sin no single person commits but everyone is in; it does not cancel anyone's responsibility","Society's fault, nothing to do with me","Only others' sin","Sin no one is responsible for"],"a":0,"e":"Sin does not live only in the heart but is written into systems, habits and culture (Isa 10:1-2; Amos 5:11-12)."},{"q":"Daniel committed no great sin, so why does he pray \"we have sinned and done wrong\" (Dan 9:5)?","o":["He was taking the blame for others","He identifies with his people: \"I am a man of unclean lips, and I live among a people of unclean lips\"","It was ritual","He was dishonest"],"a":1,"e":"Isa 6:5 says the same."},{"q":"What does Ezek 18:20, \"the son shall not suffer for the iniquity of the father,\" say about \"generational curses\"?","o":["Ancestors have no influence","I must repent for ancestors to be free","Ancestors' guilt is mine to bear","Family patterns are real and must be faced, but the guilt is not mine"],"a":3,"e":"Read Exod 20:5-6 together with Ezek 18:20; 1 Pet 1:18-19: we were ransomed from the futile ways inherited from our forefathers."},{"q":"In facing structural problems, what is the lesson's order?","o":["Blame the system first","First ask \"is there something here I need to repent of,\" then ask \"is there a structural problem in it\"","Stay silent first","Flee first"],"a":1,"e":"Silence is not neutral, silence is participation; structural sin does not cancel my responsibility."}],"hw":{"see":"Is there something I did not do with my own hands yet keep benefiting from?","prob":"Have I used \"it is the system's problem\" to dodge my own responsibility?","act":"The one thing I will do this week (for example: read Mic 6:8 and write one concrete way to act justly where I am):"}}},"L60":{"zh":{"quiz":[{"q":"羅6:23 為什麼刻意沒寫「義的工價乃是永生」？","o":["義沒有結果","作者疏忽","對稱被打破的地方，就是福音在的地方——罪有工價，義沒有工價，只有恩賜","永生要賺取"],"a":2,"e":"惟有神的恩賜，在我們的主基督耶穌裡，乃是永生。"},{"q":"「積陰德、一直做好事」夠嗎？","o":["夠","只要比別人多就夠","要看神的心情","我心裡那本帳算不完，且方向錯了；我付不起，而帳單已經有人付了"],"a":3,"e":"羅3:23-24 白白地稱義；來9:27-28 基督一次被獻，擔當了多人的罪。"},{"q":"結33:11 神對審判的心意是什麼？","o":["斷不喜悅惡人死亡","無所謂","只審判不信的人","喜悅惡人死亡"],"a":0,"e":"審判是真的，而神親自說這話；彼後3:9 不願有一人沉淪。"},{"q":"約5:24「已經出死入生了」是什麼時態？","o":["祈使句","未來式：將來會沒事","完成式：那件事已經發生了","假設語氣"],"a":2,"e":"不是將來會沒事，是已經發生；羅5:8 在我們還作罪人的時候，基督為我們死了。"}],"hw":{"see":"我心裡那本帳，我是否還在偷偷計算自己「欠多少、還了多少」？","prob":"我是否在說「神是愛」的同時，迴避了審判是真的？","act":"這週我要做的一件事（例如：讀約5:24 與羅6:23，寫一句「我已經出死入生了，因為……」）："}},"en":{"quiz":[{"q":"Why does Rom 6:23 deliberately not write \"the wages of righteousness is eternal life\"?","o":["Eternal life must be earned","The author forgot","Where symmetry breaks is where the gospel is: sin has wages, righteousness has none, only a gift","Righteousness bears no result"],"a":2,"e":"\"But the free gift of God is eternal life in Christ Jesus our Lord.\""},{"q":"Are \"accumulating merit and always doing good\" enough?","o":["Depends on God's mood","Enough","The ledger in my heart cannot be balanced and runs the wrong way; I cannot pay, and the bill has already been paid by another","Enough if I do more than others"],"a":2,"e":"Rom 3:23-24: justified freely; Heb 9:27-28: Christ was offered once to bear the sins of many."},{"q":"What is God's heart toward judgment in Ezek 33:11?","o":["Judges only unbelievers","Delights in the death of the wicked","Has no pleasure in the death of the wicked","Indifferent"],"a":2,"e":"Judgment is real, and God himself says this; 2 Pet 3:9: not wishing that any should perish."},{"q":"What tense is \"has passed from death to life\" in John 5:24?","o":["Imperative","Future: I will be fine someday","Perfect: it has already happened","Subjunctive"],"a":2,"e":"It is not that I will be fine but that it has happened; Rom 5:8: while we were still sinners, Christ died for us."}],"hw":{"see":"Am I still secretly keeping the ledger in my heart of \"how much I owe and how much I have repaid\"?","prob":"While saying \"God is love,\" do I avoid the reality of judgment?","act":"The one thing I will do this week (for example: read John 5:24 and Rom 6:23 and write one sentence \"I have passed from death to life because...\"):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

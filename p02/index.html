@@ -1001,6 +1001,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1015,6 +1016,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -7917,6 +7919,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L09":{"zh":{"quiz":[{"q":"提後3:16 的「神所呼出的」（θεόπνευστος），原文句子的主詞是誰？","o":["教會","作者","聖經","先知的感動"],"a":2,"e":"經文沒有說「作者被默示」，是說「聖經是神呼出的」；所以權威在經文本身，不在誰講的，也不在我當下的感覺。"},{"q":"彼後1:21「被聖靈感動」是航海用語，本課用來說明什麼？","o":["作者並不知道自己在寫什麼","作者像錄音筆被口述","只有部分經文是神所默示","神使用作者而不取消作者——船還是船，方向是風定的"],"a":3,"e":"同一個字用在徒27:15,17 描寫被風帶著走的船。路加仍是做研究的醫生，保羅仍是句子很長的人。"},{"q":"下列哪一個是本課列為「錯誤默示觀」的說法？","o":["默示及於用詞","神使用作者的個性與文風","完全、逐字、有機的默示","遭遇說：我有感動時它才「成為」神的話"],"a":3,"e":"遭遇說把權威移到「我的經驗」；部分默示則是準則移到人手上（誰畫線？）。"},{"q":"提後3:16 列了四個功能，驕傲型的人常犯什麼偏差？","o":["完全不讀","四個都用","只用「教訓」教別人，不用「督責」責自己","只用「歸正」"],"a":2,"e":"聖經是神的話，也要先讓它讀我；神使用人而不取消人，也要這樣使用我。"}],"hw":{"see":"我平常是讓聖經「督責」我，還是只拿它「教訓」別人？","prob":"有沒有哪一段經文，我暗中保留了「否決權」？","act":"這週我要做的一件事（例如：把聖經從架子上拿下來，挑一段「不順我意」的經文順服）："}},"en":{"quiz":[{"q":"In 2 Tim 3:16 \"God-breathed\" (θεόπνευστος), who is the subject of the original sentence?","o":["The author","Scripture","The church","The prophet's inspiration"],"a":1,"e":"The text does not say \"the authors were inspired\" but \"Scripture is breathed out by God,\" so authority lies in the text itself, not in who speaks or in my feeling at the moment."},{"q":"2 Peter 1:21 \"carried along\" is a nautical term. What does the lesson use it to show?","o":["Only parts of Scripture are inspired","God uses the authors without cancelling them: the ship is still a ship, but the wind sets the direction","Authors did not know what they were writing","Authors were dictation machines"],"a":1,"e":"The same word describes the ship driven by the wind in Acts 27:15,17. Luke is still the researching physician and Paul is still the man of long sentences."},{"q":"Which is listed in the lesson as a wrong view of inspiration?","o":["Inspiration extends to wording","God uses the author's personality and style","Plenary, verbal, organic inspiration","Encounter theory: it \"becomes\" God's word when I feel moved"],"a":3,"e":"Encounter theory moves authority to \"my experience\"; partial inspiration moves the standard into human hands (who draws the line?)."},{"q":"2 Tim 3:16 lists four uses. What error does the proud type often make?","o":["Uses all four","Uses only \"teaching\" for others and not \"reproof\" for himself","Uses only \"correction\"","Never reads at all"],"a":1,"e":"Scripture is God's word, and it must first read me; God uses people without cancelling them, and he will use me the same way."}],"hw":{"see":"Do I let Scripture \"reprove\" me, or only \"teach\" others with it?","prob":"Is there a passage on which I have secretly kept a \"veto\"?","act":"The one thing I will do this week (for example: take the Bible off the shelf and obey one passage that does not suit me):"}}},"L10":{"zh":{"quiz":[{"q":"本課怎麼說「正典」是怎麼來的？","o":["幾位主教開會投票創造的","教會是「認出」正典，不是創造——像天文學家記下星星","由皇帝下令決定","後來才加上去的書單"],"a":1,"e":"正典（κανών）是量桿、那把尺；被辨認而非被創造（羅3:2「交託」）。"},{"q":"主後367年出現與今日相同的27卷名單時，這些書的情況是？","o":["還沒有人看過","剛剛被寫成","已在各教會被讀了將近三百年，才被正式寫下來","只有羅馬教會使用"],"a":2,"e":"不是有人決定了大家才開始用，是大家早就在用了；會議是確認，不是授權。"},{"q":"有人說「聖經被人改過、隱瞞了什麼」，本課建議怎麼反問？","o":["拒絕回答","如果要隱瞞，為什麼把彼得三次不認主、門徒爭大、多馬懷疑這些留在裡面","說這是秘密","承認可能被改"],"a":1,"e":"要編故事的人不會這樣編；婦女最先發現空墳墓（當時婦女證詞不被法庭採信）也是一例。"},{"q":"「正典」與「譯本」的區別是什麼？","o":["沒有區別","和合本是唯一正確的聖經","正典是哪些書算數（66卷）；譯本是怎麼譯成中文，不同譯本是同一本聖經的不同翻譯","譯本決定正典"],"a":2,"e":"忠於聖經，不等於忠於某一個譯本。"}],"hw":{"see":"我是否曾期待一本「被藏起來」的書？我手上這本，我真的讀完了嗎？","prob":"我的「正典」有多大？有哪幾卷我從沒讀過？","act":"這週我要做的一件事（例如：挑一卷我從沒讀過的書，開始讀第一章）："}},"en":{"quiz":[{"q":"How does the lesson say the canon came about?","o":["The church recognised the canon, not created it, as an astronomer records stars","A reading list added later","Bishops created it by vote at a council","The emperor decreed it"],"a":0,"e":"Canon (κανών) means a measuring rod, the standard; it was recognised, not created (Rom 3:2, \"entrusted\")."},{"q":"When the 27-book list identical to today's appeared in AD 367, what was the situation of these books?","o":["They had already been read in the churches for nearly three hundred years before being formally written down","They had just been written","Only the church in Rome used them","No one had seen them"],"a":0,"e":"It was not that someone decided and then everyone began using them; they were already in use. Councils confirmed, they did not authorise."},{"q":"Someone says \"the Bible was altered and things were hidden.\" How does the lesson suggest responding?","o":["Admit it may have been altered","Say it is a secret","Ask: if they wanted to hide things, why leave in Peter denying the Lord three times, the disciples arguing who is greatest, Thomas doubting","Refuse to answer"],"a":2,"e":"People who invent stories do not tell them this way; women being first at the empty tomb (women's testimony was not accepted in court then) is another example."},{"q":"What is the difference between \"canon\" and \"translation\"?","o":["Translation decides the canon","No difference","The Chinese Union Version is the only correct Bible","Canon is which books count (66); translation is how they are rendered, and different translations are the same Bible translated differently"],"a":3,"e":"Being faithful to Scripture is not the same as being faithful to one translation."}],"hw":{"see":"Have I ever expected a hidden book? Have I truly read through the one in my hands?","prob":"How large is my own canon? Which books have I never read?","act":"The one thing I will do this week (for example: pick a book I have never read and read its first chapter):"}}},"L11":{"zh":{"quiz":[{"q":"本課說「聖經無誤」最根本的根據是什麼？","o":["神不能說謊，聖經是祂所呼出的，所以不會騙人","聖經資料很準","科學已經證明","抄本沒有差異"],"a":0,"e":"次序：神不能說謊（多1:2）→聖經是神所呼出的（提後3:16）→所以聖經不會騙人；這是神論的推論，不是統計的結論。"},{"q":"下列哪一項是無誤「不主張」的？","o":["抄本與譯本沒有任何差異","按作者所欲表達的意思","原稿在所肯定的事上真實","現象語言是真的"],"a":0,"e":"無誤指原稿；也不要求現代科學式的精確度或逐字引用（古代不用引號）。"},{"q":"遇到難處時，奧古斯丁式的順序是什麼？","o":["先說經文錯了","以感覺判斷","直接略過","先問：抄本有異？翻譯有誤？我理解錯了？最後才是經文"],"a":3,"e":"「我理解錯了」排在「經文錯了」前面；「聖經無誤」是真的，「我的理解無誤」從來不是。"},{"q":"關於新約抄本，下列哪一項正確？","o":["異文都改變了教義","希臘文抄本5,800份以上，異文絕大多數是拼字與字序，沒有一條教義建立在爭議段落上","只有數十份","最早殘片距原稿數百年"],"a":1,"e":"抄本越多，統計的差異數字越大，但還原原貌的把握也越高。"}],"hw":{"see":"遇到解不開的難題時，我的信心是掛在「我能解釋」，還是「祂不會騙我」？","prob":"我是否曾因為一個難題而動搖，或因為過度護衛而讓人覺得聖經經不起檢驗？","act":"這週我要做的一件事（例如：把一個難題寫下來，用「抄本、翻譯、我的理解」三步查一次）："}},"en":{"quiz":[{"q":"What does the lesson give as the most basic ground of inerrancy?","o":["The Bible's data are accurate","God cannot lie and Scripture is breathed out by him, so it does not deceive","Manuscripts have no variants","Science has proved it"],"a":1,"e":"The order: God cannot lie (Titus 1:2) → Scripture is God-breathed (2 Tim 3:16) → so Scripture does not deceive. It is an inference from the doctrine of God, not a statistical conclusion."},{"q":"Which does inerrancy NOT claim?","o":["Phenomenal language is true","Truth according to the author's intended meaning","Copies and translations have no differences at all","The autographs are true in what they affirm"],"a":2,"e":"It concerns the original writings; nor does it demand modern scientific precision or word-for-word quotation (the ancients had no quotation marks)."},{"q":"When facing a difficulty, what is the Augustinian order?","o":["Skip it","Judge by feeling","Say the text is wrong","Ask: a manuscript variant? a mistranslation? did I misunderstand? only last the text"],"a":3,"e":"\"I misunderstood\" comes before \"the text is wrong\"; \"Scripture is inerrant\" is true, \"my understanding is inerrant\" never is."},{"q":"Which is correct about New Testament manuscripts?","o":["Only a few dozen exist","The earliest fragment is centuries after the originals","Variants all changed doctrine","Over 5,800 Greek manuscripts; most variants are spelling and word order, and no doctrine rests on a disputed passage"],"a":3,"e":"The more manuscripts, the larger the statistical number of differences, but the greater the confidence in recovering the original."}],"hw":{"see":"When I meet an unsolvable difficulty, is my confidence hung on \"I can explain it\" or on \"he will not deceive me\"?","prob":"Have I ever wavered over one difficulty, or defended so anxiously that people thought Scripture could not stand testing?","act":"The one thing I will do this week (for example: write down one difficulty and check it by manuscript, translation, my understanding):"}}},"L12":{"zh":{"quiz":[{"q":"本課說，聖經「充分性」主張的是什麼？","o":["每個具體決定聖經都有答案","不需要教師與專業","聖經包含得救與敬虔生活所需要的一切真理","聖經包含一切知識"],"a":2,"e":"提後3:17；彼後1:3。「最終權威」與「唯一資訊來源」是兩件不同的事。"},{"q":"神旨意的三個層次中，聖經明說「神的旨意就是……」後面接的多是什麼？","o":["你該娶誰","未來會發生什麼","你要成為怎樣的人（聖潔、謝恩、行善）","你該選哪一個工作"],"a":2,"e":"帖前4:3；5:18；彼前2:15。多數人焦慮第③層，卻從不執行第②層。"},{"q":"本課決策五步驟中，第一步是什麼？","o":["等心裡有平安","聖經有沒有明說？有就不必求問，去做","先問朋友","求神給訊號"],"a":1,"e":"接著：有沒有違反原則、尋求智慧（箴11:14）、檢查動機、在自由中選擇並信靠護理（羅8:28）。"},{"q":"「屬靈的人不需要看醫生」的錯誤在哪裡？","o":["聖經反對醫療","把「最終權威」與「唯一資訊來源」混淆；尋求勸告與專業協助是聖經自己教的","醫生不可信","沒有錯誤"],"a":1,"e":"聖經是最終權威，不是唯一資訊來源。"}],"hw":{"see":"我是否常等「訊號」，其實是在求許可？我焦慮的是第幾層的旨意？","prob":"有哪一件聖經已經明說、我卻還沒做的事？","act":"這週我要做的一件事（例如：面對一個決定，照五步驟走一遍，並找一位謀士談）："}},"en":{"quiz":[{"q":"What does the lesson say \"sufficiency\" claims?","o":["Scripture contains all the truth needed for salvation and godly living","Scripture contains all knowledge","No teachers or professionals are needed","Scripture has an answer for every specific decision"],"a":0,"e":"2 Tim 3:17; 2 Peter 1:3. \"Final authority\" and \"sole source of information\" are two different things."},{"q":"Among the three levels of God's will, what usually follows \"this is the will of God\" in Scripture?","o":["Whom to marry","Which job to choose","Who you are to become (holy, thankful, doing good)","What will happen"],"a":2,"e":"1 Thess 4:3; 5:18; 1 Peter 2:15. Most people are anxious about level three while never carrying out level two."},{"q":"What is the first of the lesson's five decision steps?","o":["Has Scripture spoken plainly? If so, no need to ask, just do it","Ask God for a sign","Wait for peace in the heart","Ask a friend first"],"a":0,"e":"Then: does it violate principles, seek wisdom (Prov 11:14), check motives, choose in freedom trusting providence (Rom 8:28)."},{"q":"What is wrong with \"a spiritual person needs no doctor\"?","o":["Doctors are untrustworthy","It confuses \"final authority\" with \"sole source of information\"; seeking counsel and professional help is taught by Scripture itself","Nothing","Scripture opposes medicine"],"a":1,"e":"Scripture is the final authority, not the only source of information."}],"hw":{"see":"Do I often wait for a \"sign\" when I am really asking for permission? Which level of God's will am I anxious about?","prob":"What has Scripture already said plainly that I have not yet done?","act":"The one thing I will do this week (for example: take a decision through the five steps and talk to a counsellor):"}}},"L13":{"zh":{"quiz":[{"q":"本課說聖經的「清晰性」是指什麼？","o":["不需要教師","關乎救恩與敬虔的核心信息，清楚到一般人藉通常方法就能理解","每一節都一看就懂","只有受過訓練的人能懂"],"a":1,"e":"三個限定：就核心信息而言；不排除教師與方法（徒8:31）；不保證人願意接受（約5:40）。"},{"q":"下列哪一個是本課說的「光照」會做的事？","o":["使人看見經文本來的意思，看見基督，願意順服","保證我的解釋一定對","給經文沒有的新意思","取代讀經與研究"],"a":0,"e":"光照的對象是「已經寫下的」；驗證在經文與群體——可驗證的亮光才是亮光。"},{"q":"把第③層（預言細節等難解處）的爭議當成第①層的清楚來爭，會有什麼後果？","o":["教會更合一","沒有影響","更深入研讀","為末世細節分裂教會"],"a":3,"e":"另一個極端是用第③層的困難，否認第①層的清楚（「聖經那麼難懂，誰知道呢」）。"},{"q":"弗1:18 保羅為誰求照明？","o":["為全教會，包括奴僕、不識字的人","只為使徒","只為牧者","只為門徒"],"a":0,"e":"照明不是屬靈階級的憑證。"}],"hw":{"see":"我讀不懂的時候，是怎麼看自己的？我有沒有把別人的「亮光」當作壓人的憑證？","prob":"我是否曾因為第③層的爭議，傷了弟兄姊妹的關係？","act":"這週我要做的一件事（例如：讀經前禱告詩119:18，並把一個「亮光」寫出是哪一節）："}},"en":{"quiz":[{"q":"What does the lesson mean by the \"clarity\" of Scripture?","o":["Teachers are not needed","Only trained people can understand it","The core message of salvation and godliness is clear enough for ordinary people to grasp by ordinary means","Every verse is clear at first reading"],"a":2,"e":"Three limits: for the core message; not excluding teachers and method (Acts 8:31); not guaranteeing people will accept it (John 5:40)."},{"q":"Which is something illumination does, according to the lesson?","o":["Lets people see the text's original meaning, see Christ, and be willing to obey","Replaces reading and study","Gives new meanings the text does not have","Guarantees my interpretation is right"],"a":0,"e":"Illumination concerns what has been written; verification lies in text and community: only verifiable light is light."},{"q":"What results from fighting over level-three disputes (prophecy details) as if they were level-one clarity?","o":["No effect","Churches split over end-time details","The church is more united","Deeper study"],"a":1,"e":"The opposite extreme is using level-three difficulty to deny level-one clarity (\"the Bible is so hard, who knows?\")."},{"q":"For whom does Paul pray for illumination in Eph 1:18?","o":["The apostles only","The disciples only","Pastors only","The whole church, including slaves and the illiterate"],"a":3,"e":"Illumination is not a credential of spiritual rank."}],"hw":{"see":"When I cannot understand, how do I see myself? Have I used someone's \"light\" as a credential to press others?","prob":"Have I harmed relationships over a level-three dispute?","act":"The one thing I will do this week (for example: pray Ps 119:18 before reading, and name the verse behind any \"light\"):"}}},"L14":{"zh":{"quiz":[{"q":"太5:17 說耶穌對舊約的態度是什麼？","o":["成全","廢掉","忽略","修改一部分"],"a":0,"e":"問題不是「這一條還算不算數」，而是「這一條在基督裡如何成全，因此今天要求我什麼」。"},{"q":"本課五步驟（保羅在林前9:9-10 示範）的順序是什麼？","o":["應用、原意、原則、位置、成全","原意、位置、原則、成全、應用","原則、應用、原意、成全、位置","成全、應用、位置、原意、原則"],"a":1,"e":"「牛踹穀不可籠住嘴」→農業條例→「神所掛念的是牛嗎？」作工的當得工價→應用在傳道人的供養。"},{"q":"羅14 在灰色地帶給的三條規則，不包括下列哪一項？","o":["不可絆倒弟兄","堅持自己的做法一定正確","不可彼此論斷","各人心裡要意見堅定"],"a":1,"e":"在灰色地帶，神比較在意你們怎麼對待彼此，愛比自由重要（羅14:21）。"},{"q":"教會有共同的生活約定，本課說必須誠實說哪一句？","o":["不遵守的人不是基督徒","這是聖經說的","這是我們的約定","這是傳統所以必須守"],"a":2,"e":"把C層說成A層，不能認同的人會以為自己在違背神——而其實他沒有（可7:8）。"}],"hw":{"see":"我平常是怎樣處理舊約規條或教會規矩的？是照抄、丟掉，還是問「神在這條裡關切的是什麼」？","prob":"我有沒有用規條建立自己的地位，或用自由掩飾自己的隨便？","act":"這週我要做的一件事（例如：挑一條規條，用五步驟走一遍；說話時分清「聖經說」與「我們約定」）："}},"en":{"quiz":[{"q":"What does Matt 5:17 say was Jesus' attitude toward the Old Testament?","o":["Ignore","Abolish","Fulfil","Revise part of it"],"a":2,"e":"The question is not \"does this still count?\" but \"how is this fulfilled in Christ, and so what does it require of me today?\""},{"q":"What is the order of the five steps (Paul's example in 1 Cor 9:9-10)?","o":["Principle, application, original meaning, fulfilment, place","Application, original meaning, principle, place, fulfilment","Original meaning, place, principle, fulfilment, application","Fulfilment, application, place, original meaning, principle"],"a":2,"e":"\"Do not muzzle the ox\" → an agricultural law → \"Is it for oxen that God is concerned?\" the worker deserves his wage → applied to supporting ministers."},{"q":"Which is NOT one of the three rules for grey areas in Rom 14?","o":["Do not make a brother stumble","Insist your own practice is right","Be fully convinced in your own mind","Do not judge one another"],"a":1,"e":"In grey areas, God cares more how you treat one another than who is right; love outranks freedom (Rom 14:21)."},{"q":"When a church has shared living agreements, what must be said honestly?","o":["\"Those who do not keep it are not Christians\"","\"This is what the Bible says\"","\"This is our agreement\"","\"This is tradition so it must be kept\""],"a":2,"e":"Calling a C-level matter A-level makes those who cannot agree think they are disobeying God, when they are not (Mark 7:8)."}],"hw":{"see":"How do I usually handle Old Testament rules or church customs: copy them, drop them, or ask what God is concerned about in them?","prob":"Do I use rules to establish my standing, or freedom to cover my carelessness?","act":"The one thing I will do this week (for example: take one rule through the five steps; distinguish \"the Bible says\" from \"we agreed\"):"}}},"L15":{"zh":{"quiz":[{"q":"本課說聖經論的「驗收」在哪裡？","o":["讀完幾遍","背了多少節","今天早上有沒有打開它","能為聖經辯護多少"],"a":2,"e":"不是我把聖經讀完，是讓聖經讀我（詩1:2）。"},{"q":"詩1:2「晝夜思想」（hagah）的意思是什麼？","o":["只在安靜時間讀","快速瀏覽","低聲吟誦、反覆咀嚼，一句話在心裡滾一整天","一年讀完一遍"],"a":2,"e":"默想的相反不是不讀，是讀太快；要少而深。"},{"q":"本課列出四種與聖經的關係，哪一種是目標？","o":["學者","陌生人","同伴——天天在一起，被它改變","消費者"],"a":2,"e":"學者（約5:39-40 查考卻不肯來）與消費者（只讀安慰的、跳過責備的）都不是目標。"},{"q":"耶15:16 把神的話比作什麼？","o":["食物與歡喜快樂","成績單","法律條文","歷史紀錄"],"a":0,"e":"讀經是吃飯，不是繳費；不用進度衡量我與神的關係。"}],"hw":{"see":"我與聖經現在是哪一種關係（陌生人、學者、消費者、同伴）？我在哪裡讀得太快？","prob":"我是否曾被讀經進度表傷過，或用讀教材代替讀經文？","act":"這週我要做的一件事（例如：每天讀少少幾節，讓一句話在心裡滾一整天）："}},"en":{"quiz":[{"q":"Where does the lesson say the \"test\" of the doctrine of Scripture lies?","o":["Whether I opened it this morning","How many times I read through","How much I can defend it","How many verses I memorised"],"a":0,"e":"It is not that I finish the Bible, but that the Bible reads me (Ps 1:2)."},{"q":"What does \"meditate day and night\" (hagah) in Ps 1:2 mean?","o":["Skim quickly","Read only in quiet time","Murmur and chew over repeatedly, one sentence rolling in the heart all day","Read through once a year"],"a":2,"e":"The opposite of meditation is not not-reading but reading too fast; read less and deeper."},{"q":"Of the four relationships with Scripture, which is the goal?","o":["Stranger","Consumer","Companion: together every day, being changed by it","Scholar"],"a":2,"e":"The scholar (John 5:39-40: searching but unwilling to come) and the consumer (reading only comfort, skipping rebuke) are not the goal."},{"q":"What does Jer 15:16 compare God's words to?","o":["A report card","Legal statutes","Historical records","Food and joy and delight"],"a":3,"e":"Reading is eating, not paying a fee; I need not measure my relationship with God by progress."}],"hw":{"see":"Which relationship do I have with Scripture now (stranger, scholar, consumer, companion)? Where do I read too fast?","prob":"Have I been hurt by a reading plan, or used study material in place of the text?","act":"The one thing I will do this week (for example: read just a few verses each day and let one sentence roll in my heart all day):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

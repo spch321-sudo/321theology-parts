@@ -1001,6 +1001,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1015,6 +1016,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -7917,6 +7919,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L16":{"zh":{"quiz":[{"q":"本課說「解經」與「讀入」（Exegesis 與 Eisegesis）的差別是什麼？","o":["解經用希臘文，讀入用希伯來文","解經是從經文讀出來；讀入是把我的想法讀進去","沒有差別","解經給牧者，讀入給信徒"],"a":1,"e":"ἐξ（出來）與 εἰς（進去）只差一個字母；沒有人會承認自己在讀入，這正是需要方法的原因。"},{"q":"「這段對我的意思是……」為什麼有問題？","o":["因為聖經與我無關","因為太謙虛","因為這樣說不禮貌","因為若意思由我決定，聖經就不能糾正我，只能反映我"],"a":3,"e":"正確說法：「這段的意思是……，對我的應用是……」。一個意思，多重應用。"},{"q":"以腓4:13 為例，「凡事都能做」的原意是什麼？","o":["基督會保證我成功","我什麼都能做","保羅學會在豐富與缺乏中都知足，靠基督能面對任何處境","我一定考得上"],"a":2,"e":"看上下文4:11-12；不能把「凡事都能做」抽離「知足」的處境。"},{"q":"本課六步驟中，前五步與第六步的關係是什麼？","o":["六步同時進行","第一步就談應用","應用在第三步","前五步找意思，第六步才談應用"],"a":3,"e":"多數人的問題是直接跳到第六步。骨架三問：它說了什麼？它對誰說？它怎麼說？"}],"hw":{"see":"我平常讀經，是在找「這段對我的意思」，還是「這段的意思」？","prob":"我是否曾經把自己的想法讀進經文，而不自知？","act":"這週我要做的一件事（例如：挑一段經文，先走觀察、上下文、文體三步，再寫應用）："}},"en":{"quiz":[{"q":"What is the difference between exegesis and eisegesis in this lesson?","o":["No difference","Exegesis uses Greek, eisegesis Hebrew","Exegesis is for pastors, eisegesis for believers","Exegesis reads out of the text; eisegesis reads my own ideas into it"],"a":3,"e":"ἐξ (out of) and εἰς (into) differ by one letter; no one admits to eisegesis, which is exactly why method is needed."},{"q":"Why is \"what this passage means to me is...\" a problem?","o":["It is too humble","Scripture is unrelated to me","It is impolite","If meaning is decided by me, Scripture cannot correct me, only reflect me"],"a":3,"e":"The right way: \"This passage means..., and its application to me is...\" One meaning, many applications."},{"q":"Taking Phil 4:13 as an example, what does \"I can do all things\" originally mean?","o":["I can do anything","I will certainly pass the exam","Paul learned contentment in both plenty and want, and by Christ can face any circumstance","Christ guarantees my success"],"a":2,"e":"See the context in 4:11-12; \"all things\" cannot be torn from the setting of contentment."},{"q":"What is the relation between the first five steps and the sixth of the six-step method?","o":["Application is the third step","Application is the first step","The first five find the meaning; only the sixth turns to application","All six happen at once"],"a":2,"e":"Most people jump straight to step six. The skeleton is three questions: what does it say, to whom, and how?"}],"hw":{"see":"When I read, am I looking for \"what it means to me\" or \"what it means\"?","prob":"Have I read my own ideas into a text without knowing it?","act":"The one thing I will do this week (for example: take a passage through observation, context and genre first, then write the application):"}}},"L17":{"zh":{"quiz":[{"q":"本課說讀敘事的原則，下列哪一項正確？","o":["敘事常直接說教","記載等於認可","可單從一段敘事建立教義","描述不等於規範；主角是神，不是那個人"],"a":3,"e":"四條規則：描述≠規範；主角是神；敘事藉「怎麼講」說話；不可單從敘事建立教義。"},{"q":"基甸求羊毛的段落，本課怎麼讀？","o":["這是祭司的程序","文本沒有稱讚他，真正信息是神對軟弱的人多麼耐心","這是不信的罪","這是尋求神旨意的方法"],"a":1,"e":"他已領受清楚呼召還在求記號，還說「求你不要向我發怒」；把它讀成方法，等於把神的寬容讀成操作手冊。"},{"q":"箴22:6 在本課是怎麼理解的？","o":["智慧文學的通則，不是合約","神給家長的保證","一條律法","預言"],"a":0,"e":"把箴言當應許，會在孩子離開的那天以為神騙了你；也不能用它解釋別人的苦難或定自己的罪。"},{"q":"希伯來詩的「平行體」是什麼意思？","o":["每行都是問句","它「押意思」：同義、反義、遞進","字數相同","押韻"],"a":1,"e":"如詩19:1 同義，箴10:1 反義，詩1:1 遞進；讀不懂一行時，看它的平行行。"}],"hw":{"see":"我是否曾經把舊約人物的行動當成「照著做」的範例？","prob":"我是否把箴言當成合約，用來解釋別人的苦難或定自己的罪？","act":"這週我要做的一件事（例如：讀一個敘事，只問「這裡神是怎樣的神」，不問「我該怎麼學他」）："}},"en":{"quiz":[{"q":"Which of the lesson's principles for reading narrative is correct?","o":["Narrative often preaches directly","Description is not prescription; the hero is God, not the person","Doctrine can be built from a single narrative","Recording equals approving"],"a":1,"e":"Four rules: description is not prescription; the hero is God; narrative speaks by how it tells; never build doctrine from narrative alone."},{"q":"How does the lesson read Gideon's fleece?","o":["A priestly procedure","The text does not praise him; the real message is how patient God is with the weak","A sin of unbelief","A method for seeking God's will"],"a":1,"e":"He had a clear call yet still asked for signs, even saying \"do not be angry with me\"; reading it as a method turns God's tolerance into an operating manual."},{"q":"How does the lesson understand Prov 22:6?","o":["A law","A general truth of wisdom literature, not a contract","A guarantee to parents","A prophecy"],"a":1,"e":"Treating a proverb as a promise makes you think God lied on the day your child leaves; nor may it explain others' suffering or condemn myself."},{"q":"What does \"parallelism\" in Hebrew poetry mean?","o":["Every line is a question","It \"rhymes in meaning\": synonymous, antithetical, climactic","Rhyme","Equal word counts"],"a":1,"e":"Ps 19:1 synonymous, Prov 10:1 antithetical, Ps 1:1 climactic; when one line is unclear, look at its parallel line."}],"hw":{"see":"Have I treated Old Testament characters' actions as examples to copy?","prob":"Do I treat proverbs as contracts, using them to explain others' suffering or condemn myself?","act":"The one thing I will do this week (for example: read a narrative asking only \"what kind of God is here\", not \"how should I imitate him\"):"}}},"L18":{"zh":{"quiz":[{"q":"本課說先知書主要在做什麼？","o":["向當代講神的話；先知是約的檢察官，不是算命的","只談未來","預測我們這個時代","只談審判"],"a":0,"e":"讀先知第一個要問：神在對誰生氣？為什麼？"},{"q":"耶29:11 的完整處境是什麼？","o":["給所有基督徒的承諾","給以色列君王的警告","寫給已被擄到巴比倫的人，說他們要在異鄉住七十年，神仍沒有忘記","給順利之人的保證"],"a":2,"e":"耶29:1,5-6,10；它不是「你會順利」，而是「即使要在異鄉住七十年，我沒有忘記你」。"},{"q":"本課說讀書信的第一個問題是什麼？","o":["他的結論是什麼","他在回應什麼具體事件","他用什麼修辭","他是不是使徒"],"a":1,"e":"書信不是寫給我的信，是我讀到的信（如林前1:11）。"},{"q":"啟1:3 要人對啟示錄怎樣？","o":["預測日期","遵守其中所記載的","破解密碼","避免閱讀"],"a":1,"e":"啟示錄是給受逼迫教會的安慰書；患難、國度、忍耐是同一句話裡的三個詞（啟1:9），最後一句話是「來」。"}],"hw":{"see":"我是否曾抽掉處境，把一節應許用在自己身上？","prob":"我是否曾用主的再來去恐嚇人，或熱衷於破解日期？","act":"這週我要做的一件事（例如：把耶29:1-14 整段讀完，再回頭讀29:11）："}},"en":{"quiz":[{"q":"What does the lesson say the prophets mainly do?","o":["Predict our age","Speak God's word to their own generation; prophets are the covenant's prosecutors, not fortune-tellers","Speak only judgment","Speak only of the future"],"a":1,"e":"The first question in reading a prophet: with whom is God angry, and why?"},{"q":"What is the full context of Jer 29:11?","o":["A letter to those already exiled in Babylon, telling them they will live in exile seventy years and God has not forgotten them","A warning to Israel's kings","An assurance to the prosperous","A promise to all Christians"],"a":0,"e":"Jer 29:1, 5-6, 10; it is not \"you will do well\" but \"even if you must live seventy years in exile, I have not forgotten you.\""},{"q":"What does the lesson say is the first question in reading an epistle?","o":["What rhetoric does he use","What specific situation is he responding to","Is he an apostle","What is his conclusion"],"a":1,"e":"An epistle is not a letter written to me but a letter I read (for example 1 Cor 1:11)."},{"q":"What does Rev 1:3 call readers to do with Revelation?","o":["Avoid reading it","Keep what is written in it","Decode it","Predict dates"],"a":1,"e":"Revelation is a comfort book for a persecuted church; tribulation, kingdom and patience are three words in one sentence (Rev 1:9), and the last word is \"Come.\""}],"hw":{"see":"Have I ever stripped a promise of its context to apply it to myself?","prob":"Have I used the Lord's return to frighten people, or been eager to decode dates?","act":"The one thing I will do this week (for example: read all of Jer 29:1-14, then go back to 29:11):"}}},"L19":{"zh":{"quiz":[{"q":"本課的「救贖歷史六幕」依序是什麼？","o":["創造、墮落、應許、基督、教會、新天新地","應許、創造、墮落、基督、新天新地、教會","墮落、創造、基督、應許、教會、新天新地","創造、應許、墮落、教會、基督、新天新地"],"a":0,"e":"讀任何一段先問：我站在第幾幕？"},{"q":"本課最實用的判準「可複製性」說明什麼？","o":["只有有亮光的人才看得出連結","聖靈不需要方法","連結越新奇越好","別人照同樣步驟能自己得到的才是解經；需要只有你有的洞見，不是屬靈而是裝飾"],"a":3,"e":"救贖歷史式從救贖歷史位置出發；靈意解經式從表面相似出發、自創對應。"},{"q":"路24:27 的「從摩西和眾先知起」給我們什麼提醒？","o":["只讀預言","基督只在福音書","不必讀舊約","通往基督的路，必須經過經文本身"],"a":3,"e":"說得出是哪一種正當方式（直接預言、預表、軌跡、對比成全、神的品格）就是解經；說不出來就是裝飾。"},{"q":"我的解經結論要達到什麼要求，才能傳到第三代？","o":["別人可以自己走到","越簡短越好","越屬靈越好","有個人獨特的洞見"],"a":0,"e":"不可複製的看見傳不到第三代；我先被經文打到，才把它講給別人。"}],"hw":{"see":"我現在讀的一段經文，站在救贖歷史第幾幕？它怎樣指向基督？","prob":"我是否曾因為「表面相似」就連結兩處經文？","act":"這週我要做的一件事（例如：選一段經文，說出它屬於五種指向基督方式中的哪一種，並寫下別人如何照步驟重走）："}},"en":{"quiz":[{"q":"What are the lesson's six acts of redemptive history, in order?","o":["Fall, creation, Christ, promise, church, new heaven and earth","Creation, fall, promise, Christ, church, new heaven and earth","Creation, promise, fall, church, Christ, new heaven and earth","Promise, creation, fall, Christ, new heaven and earth, church"],"a":1,"e":"Before reading any passage ask: which act am I standing in?"},{"q":"What does the most practical test, \"reproducibility,\" say?","o":["What others can reach by the same steps is exegesis; needing an insight only you have is decoration, not spirituality","The more novel the link the better","The Spirit needs no method","Only the enlightened can see the link"],"a":0,"e":"The redemptive-historical way starts from a place in redemptive history; the allegorical way starts from surface similarity and invents correspondences."},{"q":"What does \"beginning from Moses and all the prophets\" (Luke 24:27) remind us?","o":["The road to Christ must pass through the text itself","No need to read the Old Testament","Read only prophecy","Christ is only in the Gospels"],"a":0,"e":"If you can name which legitimate way (direct prophecy, type, trajectory, contrast/fulfilment, God's character) it is, that is exegesis; if not, it is decoration."},{"q":"What must my interpretive conclusion meet in order to pass to a third generation?","o":["Others can reach it themselves","The more spiritual the better","The shorter the better","A uniquely personal insight"],"a":0,"e":"An unreproducible insight does not reach the third generation; I am struck by the text first, then tell it to others."}],"hw":{"see":"Which act of redemptive history is my current passage in? How does it point to Christ?","prob":"Have I ever linked two passages merely because of surface similarity?","act":"The one thing I will do this week (for example: choose a passage, name which of the five ways it points to Christ, and write how others could retrace the steps):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

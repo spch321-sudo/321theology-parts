@@ -1044,6 +1044,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1058,6 +1059,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -8107,6 +8109,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L68":{"zh":{"quiz":[{"q":"腓2:7「虛己」，本課怎麼說祂的方式？","o":["變成天使","「取了」奴僕的形像，不是「去掉」——祂沒有變少，祂加上了","假裝成人","去掉神性"],"a":1,"e":"所以捨己不是把自己拿掉，是把自己放到僕人的位置上。"},{"q":"約1:14「住在我們中間」原文的意思是什麼？","o":["短暫探訪","支搭帳棚——祂沒有要我爬上去，祂搬過來了","住在殿裡","路過"],"a":1,"e":"呼應會幕；神不是搬到人的隔壁，是搬進人的中間。"},{"q":"「神明下凡」與「道成肉身」最大的差別在哪？","o":["道成肉身只是象徵","神明下凡更真實","沒有差別","道成肉身是神真實地成為人，永遠保有人性，復活的祂有骨有肉，現今坐在父右邊的是一位受過傷的人"],"a":3,"e":"來2:14,17 祂親自成了血肉之體，凡事與弟兄相同。"},{"q":"為什麼不能只差一位天使來？","o":["天使不願意","因為要救人，救主必須真正成為人（來2:17）；天使不是人的代表","天使不夠有力","沒有天使"],"a":1,"e":"提前3:16 敬虔的奧祕：神在肉身顯現。"}],"hw":{"see":"我心中的神，是遠遠的，還是「搬過來」的？","prob":"我是否把「捨己」理解成「把自己拿掉」？","act":"這週我要做的一件事（例如：讀約1:14 與腓2:5-8，用一句話寫下「祂搬過來了，所以我……」）："}},"en":{"quiz":[{"q":"\"Emptied himself\" (Phil 2:7): how does the lesson describe his way?","o":["\"Took\" the form of a servant, not \"removed\" anything: he did not become less, he added","Became an angel","Removed his deity","Pretended to be human"],"a":0,"e":"So self-denial is not removing myself but placing myself in the servant's position."},{"q":"What does \"dwelt among us\" (John 1:14) mean in the original?","o":["Passed by","Pitched his tent: he did not ask me to climb up, he moved over","Lived in the temple","A brief visit"],"a":1,"e":"It echoes the tabernacle; God did not move next door but into the middle of us."},{"q":"What is the biggest difference between \"a god descending\" and \"the Word became flesh\"?","o":["The Incarnation is God truly becoming man and keeping humanity forever; the risen Lord has flesh and bones, and the one now at the Father's right hand is a wounded man","A god descending is more real","The Incarnation is only symbolic","No difference"],"a":0,"e":"Heb 2:14, 17: he himself took flesh and blood and was made like his brothers in every way."},{"q":"Why could God not just send an angel?","o":["There are no angels","To save people, the Saviour must truly become human (Heb 2:17); angels do not represent humanity","Angels are not strong enough","Angels were unwilling"],"a":1,"e":"1 Tim 3:16: the mystery of godliness: God manifested in the flesh."}],"hw":{"see":"Is the God in my mind far away, or one who \"moved over\"?","prob":"Do I understand \"self-denial\" as \"removing myself\"?","act":"The one thing I will do this week (for example: read John 1:14 and Phil 2:5-8 and write one sentence \"He moved over, so I...\"):"}}},"L69":{"zh":{"quiz":[{"q":"童女懷孕的根據是什麼？","o":["賽7:14 的一個有爭議的字","傳說","教會傳統","太1 與路1 的敘述明說——不是一個有爭議的字，這讓教義更穩"],"a":3,"e":"太1:18,20；路1:34-35「我沒有出嫁，怎麼有這事呢」。"},{"q":"耶穌「無罪」的意思是什麼？","o":["祂對試探免疫","祂在真實的試探中站住，不是免疫；祂在曠野餓了四十天，真的餓","祂沒有人性","祂沒有被試探"],"a":1,"e":"來4:15；太4:1-4。"},{"q":"「被試探」與「犯罪」的關係？","o":["被試探就是罪","成熟的人不被試探","試探來自神","被試探不是罪；成熟不是不再被試探，是在試探中站住"],"a":3,"e":"耶穌凡事受過試探，與我們一樣，只是沒有犯罪。"},{"q":"林後5:21 說祂的無罪帶給我們什麼？","o":["祂的無罪不留在自己身上：那無罪的替我成為罪，好叫我在祂裡面成為神的義","只是象徵","我們也變得無罪可以自誇","祂的無罪只留在祂身上"],"a":0,"e":"「聖人無過」與「基督無罪」不同：祂的無罪是為我們。"}],"hw":{"see":"我是否把「被試探」當成「我已經犯罪」？","prob":"當我被試探時，我知道可以向一位「也曾被試探」的大祭司求助嗎？","act":"這週我要做的一件事（例如：下次被試探時，讀來4:15-16 並向祂說出來）："}},"en":{"quiz":[{"q":"What is the basis of the virgin conception?","o":["A disputed word in Isa 7:14","Church tradition","The explicit narratives of Matt 1 and Luke 1, not a disputed word: this makes the doctrine steadier","Legend"],"a":2,"e":"Matt 1:18, 20; Luke 1:34-35, \"how will this be, since I am a virgin?\""},{"q":"What does \"sinless\" mean for Jesus?","o":["He stood firm in real temptation, not immune: he fasted forty days in the wilderness and was truly hungry","He had no humanity","He was immune to temptation","He was not tempted"],"a":0,"e":"Heb 4:15; Matt 4:1-4."},{"q":"What is the relation between being tempted and sinning?","o":["Mature people are not tempted","Being tempted is sin","Temptation comes from God","Being tempted is not sin; maturity is not no longer being tempted but standing in temptation"],"a":3,"e":"Jesus was tempted in every way as we are, yet without sin."},{"q":"What does 2 Cor 5:21 say his sinlessness gives us?","o":["His sinlessness stays with him alone","We too become sinless and can boast","His sinlessness does not stay with himself: the sinless one became sin for me, that in him I might become the righteousness of God","Merely symbolic"],"a":2,"e":"\"A sage without fault\" is different from \"Christ sinless\": his sinlessness is for us."}],"hw":{"see":"Do I treat \"being tempted\" as \"I have already sinned\"?","prob":"When I am tempted, do I know I can ask for help from a high priest who \"was also tempted\"?","act":"The one thing I will do this week (for example: next time I am tempted, read Heb 4:15-16 and tell him):"}}},"L70":{"zh":{"quiz":[{"q":"本課說耶穌的位格是什麼？","o":["完全的神與完全的人，在一個位格裡——不混亂、不改變、不分開、不離散","人多一點","神多一點","半神半人"],"a":0,"e":"迦克墩（451年）；西2:9；提前2:5。"},{"q":"為什麼這條界線必須守住？","o":["若少了任何一半，祂就救不了你：不是神，沒有能力救贖；不是人，不能代表人","為了傳統","為了辯論得勝","神學家喜歡精確"],"a":0,"e":"教義的精確是為了保護「祂真的救得了我」。"},{"q":"路2:52「耶穌的智慧身量漸漸增長」與可13:32「子也不知道」，說明什麼？","o":["祂不是神","經文互相矛盾","祂真實的人性有成長與限制，而不減損祂完全的神性","祂在假裝"],"a":2,"e":"約19:28「我渴了」——祂真的是人；約20:28 多馬說「我的主！我的神！」。"},{"q":"面對「不完全懂的奧祕」，本課建議的態度是？","o":["強作解釋","用教義壓別人","放棄相信","學習迦克墩的誠實——劃出界線，而不強作解釋"],"a":3,"e":"我要用教義去保護每一個人來到這位又是神、又是人的救主面前。"}],"hw":{"see":"我心中的耶穌，是不是偏向「像神」或「像人」其中一半？","prob":"我是否曾用教義的知識壓過別人，而不是保護人來到祂面前？","act":"這週我要做的一件事（例如：讀約20:28 與約19:28，各寫一句「祂是神」與「祂是人」的見證）："}},"en":{"quiz":[{"q":"What does the lesson say is the person of Jesus?","o":["Half God, half man","More God","More man","Fully God and fully man in one person: without confusion, change, division or separation"],"a":3,"e":"Chalcedon (AD 451); Col 2:9; 1 Tim 2:5."},{"q":"Why must this boundary be held?","o":["If either half were missing he could not save you: not God, no power to redeem; not man, cannot represent people","For tradition","Theologians like precision","To win debates"],"a":0,"e":"Doctrinal precision protects \"he truly can save me.\""},{"q":"What do Luke 2:52, \"Jesus increased in wisdom,\" and Mark 13:32, \"nor the Son,\" show?","o":["His real humanity had growth and limits, without diminishing his full deity","He is not God","The texts contradict","He was pretending"],"a":0,"e":"John 19:28 \"I thirst\": he is truly human; John 20:28 Thomas says \"My Lord and my God.\""},{"q":"What attitude does the lesson recommend toward mysteries I do not fully understand?","o":["Force an explanation","Learn Chalcedon's honesty: draw the boundaries without forcing an explanation","Use doctrine to press others","Give up believing"],"a":1,"e":"I use doctrine to protect everyone coming to this Saviour who is both God and man."}],"hw":{"see":"Does the Jesus in my mind lean toward being only \"like God\" or only \"like man\"?","prob":"Have I used doctrinal knowledge to press others instead of protecting them in coming to him?","act":"The one thing I will do this week (for example: read John 20:28 and John 19:28 and write one sentence each of \"he is God\" and \"he is man\"):"}}},"L71":{"zh":{"quiz":[{"q":"耶穌作為「先知」與舊約先知的差別是什麼？","o":["祂的預言更準","祂不是最新的一句，是最終的一句","沒有差別","祂只重複先知的話"],"a":1,"e":"來1:1-2；那最重要的一句話有名字。"},{"q":"「我告訴你們」（太5:21-22）說明什麼？","o":["只是個人意見","耶穌在引用別人","這是修辭","是只有祂能說的話；一切屬靈權柄都是傳話的權柄，不是說話的權柄"],"a":3,"e":"太7:28-29 他教訓人正像有權柄的人；約12:49 我沒有憑著自己講。"},{"q":"申13:2-3 說應驗了就是出於神嗎？","o":["看人數","不是——應驗不等於出於神；判準不是「準不準」，是「它把人帶向誰」","是","看對方的職分"],"a":1,"e":"凡是不能被檢驗的「神告訴我」，都不必聽。"},{"q":"我期待神說新的話，本課怎麼提醒？","o":["已經不需要聽","我期待的不是新的話，是更深地認識那最後的話","要多求新話","新話更重要"],"a":1,"e":"來2:1 所以我們當越發鄭重所聽見的道。"}],"hw":{"see":"我平常聽「神告訴我」，是不是有檢驗的標準？","prob":"我是否更想要「新的話」，勝過深入認識「那最後的話」？","act":"這週我要做的一件事（例如：讀來1:1-2 與路4:18-21，寫一句「祂是最終的一句，所以我……」）："}},"en":{"quiz":[{"q":"What is the difference between Jesus as \"prophet\" and the Old Testament prophets?","o":["His prophecies are more accurate","He is not the newest word but the final word","He only repeats the prophets","No difference"],"a":1,"e":"Heb 1:1-2; the most important sentence has a name."},{"q":"What does \"but I say to you\" (Matt 5:21-22) show?","o":["Just personal opinion","Jesus is quoting others","Words only he can say; all spiritual authority is authority to pass on a word, not to speak one","A rhetorical device"],"a":2,"e":"Matt 7:28-29: he taught as one with authority; John 12:49: I have not spoken on my own."},{"q":"Does Deut 13:2-3 say fulfilment means it is from God?","o":["Yes","Depends on the speaker's office","No: fulfilment does not mean it is from God; the test is not \"accuracy\" but \"whom it leads people to\"","Depends on numbers"],"a":2,"e":"Any \"God told me\" that cannot be tested need not be heeded."},{"q":"I long for God to speak new words. What does the lesson remind?","o":["New words matter more","What I look for is not new words but a deeper knowledge of that last word","No need to listen now","Pray for more new words"],"a":1,"e":"Heb 2:1: we must pay much closer attention to what we have heard."}],"hw":{"see":"When I hear \"God told me,\" do I have a standard for testing it?","prob":"Do I want \"new words\" more than deeper knowledge of \"that last word\"?","act":"The one thing I will do this week (for example: read Heb 1:1-2 and Luke 4:18-21 and write one sentence \"He is the final word, so I...\"):"}}},"L72":{"zh":{"quiz":[{"q":"本課說耶穌作祭司的特別之處是什麼？","o":["祂不獻祭","祂只是祭司","祂既是祭司，也是祭物；一次獻上，永遠完成","祂天天獻祭"],"a":2,"e":"來10:11-14；來7:26-27。"},{"q":"祭司「天天站著」，而基督「坐下」說明什麼？","o":["坐下表示休息","祭司站著因為工作做不完；基督獻了一次就坐下，因為工作完成了","基督不做事","基督偷懶"],"a":1,"e":"我還站著，是因為我以為還有一份沒交；而那份已經交了。"},{"q":"「父很憤怒，子攔在中間求情」這個說法，本課怎麼看？","o":["完全正確","部分正確","不是——十字架不是耶穌保護我不被父打，是父自己差祂來的（約壹4:10；約3:16）","聖經這樣說"],"a":2,"e":"賽53:6,10 是耶和華定意；不是我們愛神，乃是神愛我們。"},{"q":"「贖價」已經付了，付的人是誰？","o":["教會","不是我——是祂；可10:45 人子來是要捨命，作多人的贖價","天使","我自己"],"a":1,"e":"所以我可以不再用表現去補上一份已經付清的帳。"}],"hw":{"see":"我是否仍覺得「還有一份沒交」，所以站著不敢坐下？","prob":"我心裡的父，是不是那位「需要被說服」的父？","act":"這週我要做的一件事（例如：讀來10:12-14，在「坐下」一詞旁寫下我今天可以放下的一件功課）："}},"en":{"quiz":[{"q":"What is special about Jesus as priest in this lesson?","o":["He does not offer sacrifice","He offers sacrifices daily","He is both priest and sacrifice; offered once, finished for ever","He is only a priest"],"a":2,"e":"Heb 10:11-14; Heb 7:26-27."},{"q":"Priests \"stand daily\" while Christ \"sat down.\" What does this show?","o":["Christ does nothing","Priests stand because the work is never done; Christ sat down after one offering because the work is finished","Christ was lazy","Sitting means rest"],"a":1,"e":"I am still standing because I think one portion is unpaid; and that portion has been paid."},{"q":"\"The Father is furious and the Son stands between pleading.\" How does the lesson see this?","o":["Entirely right","The Bible says so","No: the cross is not Jesus protecting me from being struck by the Father; the Father himself sent him (1 John 4:10; John 3:16)","Partly right"],"a":2,"e":"Isa 53:6, 10: it was the Lord's will; not that we loved God but that he loved us."},{"q":"The \"ransom\" has been paid. Who paid it?","o":["Not I: he did; Mark 10:45, the Son of Man came to give his life as a ransom for many","I did","Angels","The church"],"a":0,"e":"So I need not make up by performance a bill already paid."}],"hw":{"see":"Do I still feel \"one part is unpaid\" so I stand and dare not sit?","prob":"Is the Father in my heart the one who \"needs to be persuaded\"?","act":"The one thing I will do this week (for example: read Heb 10:12-14 and beside \"sat down\" write one task I can lay down today):"}}},"L73":{"zh":{"quiz":[{"q":"本課說基督作王的「已然與未然」是什麼？","o":["祂已經作王，而祂的仇敵尚未全被踐踏——兩句都是聖經說的","只是已然","祂還要等人封王","只是未然"],"a":0,"e":"太28:18；林前15:25-26；來2:8「只是如今我們還不見萬物都服他」。"},{"q":"「讓耶穌作王」是我把王位給祂嗎？","o":["是","要先投票","不是——是我認出祂本來就是王；祂的王權不因我的承認而增減","只有我決定"],"a":2,"e":"西1:13 我已經被遷到祂愛子的國裡了，不是在申請入境。"},{"q":"林前15:26「儘末了所毀滅的仇敵就是死」說明什麼？","o":["死還在，所以仗還沒打完；我現在的處境不是信心的失敗","死已經消失","死是友","死不重要"],"a":0,"e":"已然與未然並存。"},{"q":"神的國怎麼擴張？（啟5:5-6）","o":["靠壓過別人","靠影響力","靠人數","約翰聽見的是獅子，看見的是被殺的羔羊——不是靠掌握權力"],"a":3,"e":"約18:36 我的國不屬這世界。"}],"hw":{"see":"我是在「申請入境」，還是活在已被遷入的國裡？","prob":"當世界還亂著時，我是否把它當成我信心的失敗？","act":"這週我要做的一件事（例如：讀西1:13 與林前15:25-26，說「祢已經作王」，並交出一件我還想掌控的事）："}},"en":{"quiz":[{"q":"What does the lesson mean by Christ's kingship \"already and not yet\"?","o":["Only not yet","He still waits to be crowned","He already reigns and his enemies are not yet all under his feet: both are what Scripture says","Only already"],"a":2,"e":"Matt 28:18; 1 Cor 15:25-26; Heb 2:8, \"at present we do not yet see everything in subjection to him.\""},{"q":"Is \"letting Jesus be king\" me giving him the throne?","o":["Only I decide","Yes","No: I recognise that he is already king; his kingship is not increased or decreased by my acknowledgment","We must vote first"],"a":2,"e":"Col 1:13: I have already been transferred into his beloved Son's kingdom; I am not applying for entry."},{"q":"What does 1 Cor 15:26, \"the last enemy to be destroyed is death,\" show?","o":["Death does not matter","Death is a friend","Death has vanished","Death is still here, so the battle is not over; my present situation is not a failure of faith"],"a":3,"e":"Already and not yet coexist."},{"q":"How does God's kingdom expand (Rev 5:5-6)?","o":["By numbers","By influence","By overpowering others","John heard a lion and saw a slain lamb: not by seizing power"],"a":3,"e":"John 18:36: my kingdom is not of this world."}],"hw":{"see":"Am I \"applying for entry,\" or living in the kingdom I have already been moved into?","prob":"When the world is still in chaos, do I treat it as a failure of my faith?","act":"The one thing I will do this week (for example: read Col 1:13 and 1 Cor 15:25-26, say \"you already reign,\" and hand over one thing I still want to control):"}}},"L74":{"zh":{"quiz":[{"q":"林前15:14,17 說若基督沒有復活，結果是什麼？","o":["沒有影響","我們所信的便是徒然，我們仍在罪裡","只是失去盼望","教會會更好"],"a":1,"e":"林前15:19 若只在今生有指望，就比眾人更可憐。"},{"q":"「十字架付了帳，復活是那張收據」是什麼意思？","o":["若祂還在墳墓裡，就不知道那筆帳有沒有被接受——祂出來了（羅4:25）","復活是象徵","復活與十字架無關","復活是獎賞"],"a":0,"e":"羅1:4；徒17:31。"},{"q":"「靈性的身體」（林前15:44）的中心詞是什麼？","o":["靈魂不滅","靈","身體——聖經沒有說我會變成沒有身體的靈，它說我會站起來","性"],"a":2,"e":"路24:39 摸我看看！魂無骨無肉，你們看，我是有的。"},{"q":"我感覺不到「新生命」，本課怎麼說？","o":["新生命的根據是一件發生過的事，不是我的感受；感覺會上上下下，墳墓一直是空的","我沒有重生","要更努力感受","重生是情緒"],"a":0,"e":"羅6:4 使我們藉著洗禮歸入死，和祂一同埋葬，叫我們行事為人有新生的樣式。"}],"hw":{"see":"我的信心，是建立在「感覺」，還是「一個空墳墓」上？","prob":"我對「身體復活」的盼望，是否被「靈魂上天堂」的想法取代了？","act":"這週我要做的一件事（例如：讀林前15:3-8，把「見證人名單」抄一遍，為「空墳墓」感謝神）："}},"en":{"quiz":[{"q":"1 Cor 15:14, 17 say that if Christ has not been raised, what follows?","o":["The church would be better","Our faith is in vain and we are still in our sins","No effect","Only hope is lost"],"a":1,"e":"1 Cor 15:19: if in this life only we hope, we are of all people most to be pitied."},{"q":"What does \"the cross paid the bill; the resurrection is the receipt\" mean?","o":["The resurrection is unrelated to the cross","If he were still in the tomb we would not know whether the payment was accepted: he came out (Rom 4:25)","The resurrection is a symbol","The resurrection is a reward"],"a":1,"e":"Rom 1:4; Acts 17:31."},{"q":"What is the key word in \"spiritual body\" (1 Cor 15:44)?","o":["Spiritual","Immortality of the soul","Nature","Body: Scripture does not say I become a bodiless spirit; it says I will stand up"],"a":3,"e":"Luke 24:39: touch me and see; a spirit does not have flesh and bones as you see that I have."},{"q":"I cannot feel \"new life.\" What does the lesson say?","o":["Try harder to feel","Rebirth is emotion","I am not born again","The ground of new life is an event that happened, not my feelings; feelings rise and fall, and the tomb has always been empty"],"a":3,"e":"Rom 6:4: we were buried with him by baptism into death so that we too might walk in newness of life."}],"hw":{"see":"Is my faith built on \"feelings\" or on \"an empty tomb\"?","prob":"Has my hope of \"bodily resurrection\" been replaced by the idea of \"souls going to heaven\"?","act":"The one thing I will do this week (for example: read 1 Cor 15:3-8, copy the list of witnesses, and thank God for the empty tomb):"}}},"L75":{"zh":{"quiz":[{"q":"升天是不是「祂走了」？","o":["祂不再管我們","是","祂離開了世界","不是，祂換了位置；祂在那個位置上做的第一件事是替我禱告"],"a":3,"e":"來7:25；羅8:34。"},{"q":"來7:25「他都能拯救到底」的理由是什麼？","o":["因為我禱告多","因為我持守得好","因為教會代禱","「因為他是長遠活著，替他們祈求」——保證不在我的持守能力上"],"a":3,"e":"我禱告不出來的時候，上面有人替我說，裡面也有人替我嘆息。"},{"q":"約16:7「我去是與你們有益的」指什麼？","o":["祂不喜歡門徒","祂要隱藏","祂離開對我們有益，因為聖靈要來","祂不關心我們"],"a":2,"e":"祂升天、聖靈降臨（徒2:33），祂的同在藉聖靈臨到每一個人；徒1:8 要得著能力作見證。"},{"q":"「祖先在天上看顧」與「基督現今代求」差在哪？","o":["祖先更近","兩者一樣","沒有差別","基督現今活著、坐在父右邊，替我們祈求，身上有釘痕；那是一位為我死、為我祈求的救主"],"a":3,"e":"來4:14-16；那位替我祈求的，身上有釘痕。"}],"hw":{"see":"我的時間軸上，是否還有「祂不在」的空白？","prob":"我禱告不出來時，我是否忘了上面有人替我祈求？","act":"這週我要做的一件事（例如：讀羅8:34 與來7:25，睡前說「祢現今替我祈求」）："}},"en":{"quiz":[{"q":"Is the ascension \"he has left\"?","o":["He left the world","He no longer cares","No, he changed position; the first thing he does there is pray for me","Yes"],"a":2,"e":"Heb 7:25; Rom 8:34."},{"q":"What is the reason for \"he is able to save to the uttermost\" (Heb 7:25)?","o":["\"Because he always lives to make intercession for them\": the guarantee is not in my ability to hold on","Because the church intercedes","Because I pray a lot","Because I hold on well"],"a":0,"e":"When I cannot pray, someone above speaks for me and someone within groans for me."},{"q":"What does John 16:7, \"it is to your advantage that I go away,\" refer to?","o":["He does not like the disciples","He does not care about us","His leaving is to our advantage because the Spirit will come","He will hide"],"a":2,"e":"His ascension and the Spirit's coming (Acts 2:33): his presence reaches every person by the Spirit; Acts 1:8: power to witness."},{"q":"How do \"ancestors watching over us from heaven\" and \"Christ interceding now\" differ?","o":["The two are the same","No difference","Christ now lives, seated at the Father's right hand, interceding for us, with the nail marks on him: a Saviour who died for me and pleads for me","Ancestors are nearer"],"a":2,"e":"Heb 4:14-16; the one who pleads for me bears the nail marks."}],"hw":{"see":"On my timeline, is there still an empty gap where \"he is absent\"?","prob":"When I cannot pray, do I forget someone above is interceding for me?","act":"The one thing I will do this week (for example: read Rom 8:34 and Heb 7:25 and say at bedtime \"you are interceding for me now\"):"}}},"L76":{"zh":{"quiz":[{"q":"徒1:11 說耶穌怎樣再來？","o":["在人心裡","隱祕地","怎樣往天上去，還要怎樣來","只是比喻"],"a":2,"e":"那位曾經來過的，還要再來。"},{"q":"本課對「主再來的時間表」是什麼態度？","o":["沒有人知道，連子也不知道，聖經給的不是時間表，是姿態：警醒、預備、忠心","推算日期","用來嚇人","不必談"],"a":0,"e":"太24:36,42,44；講再來的目的是安慰與聖潔（帖前4:18；約壹3:3）。"},{"q":"帖前4:13,16-18 為什麼要講再來？","o":["嚇唬不信的人","為了安慰一群剛失去親人的人","預測日期","分別真假信徒"],"a":1,"e":"所以你們當用這些話彼此勸慰。"},{"q":"加2:20「現在活著的不再是我」，我到哪裡去了？","o":["我消失了","我不再有感覺","「不再是我」是指主權，不是指存在；我如今在肉身活著，我還在相信，我還在被愛","我變成基督"],"a":2,"e":"跟隨祂不是把自己弄不見，是換一個人作主，而我還在那裡。"}],"hw":{"see":"主再來這件事，在我心裡主要是恐嚇，還是安慰？","prob":"我是否把「不再是我」誤解成「我消失了」？","act":"這週我要做的一件事（例如：讀帖前4:13-18，用這段話安慰一位正在哀傷的人）："}},"en":{"quiz":[{"q":"How does Acts 1:11 say Jesus will return?","o":["Secretly","In the same way as he went into heaven","Only a metaphor","In people's hearts"],"a":1,"e":"The one who came will come again."},{"q":"What is the lesson's attitude toward a timetable for the Lord's return?","o":["Calculate dates","No one knows, not even the Son; Scripture gives not a timetable but a posture: watch, be ready, be faithful","Use it to frighten","No need to speak of it"],"a":1,"e":"Matt 24:36, 42, 44; the purpose of speaking of the return is comfort and holiness (1 Thess 4:18; 1 John 3:3)."},{"q":"Why does 1 Thess 4:13, 16-18 speak of the return?","o":["To frighten unbelievers","To separate true and false believers","To comfort people who had just lost loved ones","To predict dates"],"a":2,"e":"\"Therefore encourage one another with these words.\""},{"q":"\"It is no longer I who live\" (Gal 2:20): where did I go?","o":["I became Christ","\"No longer I\" refers to lordship, not existence; I now live in the flesh, I still believe, I am still loved","I no longer feel","I disappeared"],"a":1,"e":"Following him is not making myself vanish but changing who is Lord, and I am still there."}],"hw":{"see":"Is the Lord's return in my heart mainly a threat or a comfort?","prob":"Do I misread \"no longer I\" as \"I disappear\"?","act":"The one thing I will do this week (for example: read 1 Thess 4:13-18 and use it to comfort someone grieving):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====

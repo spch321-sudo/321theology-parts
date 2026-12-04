@@ -27,6 +27,8 @@ def main():
     ap.add_argument('--port', type=int, default=8765)
     a = ap.parse_args()
     n = a.part
+    PN_ZH = '一二三四五六七八九十'[n-1] if n<=10 else ('十'+'一二三四五六七八九'[n-11] if n<20 else '二十')
+    PN_EN = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'][n]
     base = f'http://127.0.0.1:{a.port}/p{n:02d}/index.html'
     data = ROOT / 'data' / f'p{n:02d}'
     lessons = json.loads((data / 'lessons.json').read_text(encoding='utf-8'))
@@ -173,7 +175,7 @@ def main():
             pg.evaluate("asSubmitHw()")
             ok(pg.evaluate("asSt('%s').hwDone" % lid), '作業三段達標：完成')
             rep = pg.evaluate("asReport('%s')" % lid)
-            ok(rep.startswith('【321學神神學｜第二十部 無己｜自我評量】') and '班級：測試班A　姓名：小明' in rep and '測驗：3／4' in rep
+            ok(rep.startswith('【321學神神學｜第' + PN_ZH + '部 ') and '班級：測試班A　姓名：小明' in rep and '測驗：3／4' in rep
                and long + 'see' in rep and long + 'act' in rep, '分享報告開頭帶出班級、姓名、測驗分數與三段作業')
             # 重新載入後資料還在
             pg.goto(base, wait_until='load')
@@ -204,7 +206,7 @@ def main():
             pg.wait_for_timeout(600)
             pg.evaluate("asSubmitHw()")
             rep = pg.evaluate("asReport('%s')" % lid)
-            ok(not CJK.findall(rep.replace('測試班A', '').replace('小明', '')) and rep.startswith('[321 Theology | Part Twenty'), '英文分享報告全英文：' + rep.splitlines()[0])
+            ok(not CJK.findall(rep.replace('測試班A', '').replace('小明', '')) and rep.startswith('[321 Theology | Part ' + PN_EN), '英文分享報告全英文：' + rep.splitlines()[0])
 
 
         print('[G] 部際導覽（工具頁）')

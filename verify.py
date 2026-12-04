@@ -119,7 +119,7 @@ def main():
                         pos[q['a']] += 1
             en_txt = json.dumps(A[i]['en'], ensure_ascii=False)
             ok(not CJKR.search(en_txt), f'{i} 英文題庫沒有中文字')
-        ok(max(pos) <= 14, f'正確答案位置分佈平均：{pos}（共 28 題）')
+        ok(max(pos) <= (4 * len(ids)) // 2, f'正確答案位置分佈平均：{pos}（共 {4 * len(ids)} 題）')
 
     print('[4] 殼層沒有殘留第三冊字串')
     segs = [out_html[:O.core_span[0]], out_html[O.core_span[1]:O.les_span[0]],

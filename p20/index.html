@@ -8123,6 +8123,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 <script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 /* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
    資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
    存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
@@ -8182,8 +8184,8 @@ function asReport(id){
   const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
   const partNo = L ? L.part : 0;
   const head = asEn()
-    ? '[321 Theology | Part ' + ENUMW[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
-    : '【321學神神學｜第' + CNUM[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
   const lines = [head];
   lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
                     : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));

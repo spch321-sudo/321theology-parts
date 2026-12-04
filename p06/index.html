@@ -1001,6 +1001,7 @@ function renderLesson(L0){
     <div class="btnrow"><button class="btn pri" onclick="saveNote('${L.id}')">存起來</button>
       <button class="btn" onclick="askAI('這一課的重點是什麼？')">問小智</button></div></div>`;
 
+  if (typeof assessHTML === 'function') h += assessHTML(L);
   // 相鄰課
   const i = IDX.lessons.findIndex(x => x.id === L.id);
   h += '<div class="btnrow" style="margin:18px 0 30px">';
@@ -1015,6 +1016,7 @@ function renderLesson(L0){
   applyMarks();
   recList(L.id);
   spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去
+  if (typeof asPaint === 'function') asPaint();
 }
 function setDepth(d){
   if (SPK.on) stopSpeak();                        // 換一本，內容整個不同，先停
@@ -7917,6 +7919,149 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   window.AU321 = { why: why, tick: tick, check: check, pending: pending, state: function () { return { idleN: idleN, base: base, need: need, shell: SHELL, ss: ss() }; } };
 })();
+</script>
+<script>
+var AS_CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+var AS_EN=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
+/* ===== 自我評量（作業＋測驗＋分享給小家與助教）=====
+   資料 ASSESS 由 build.py 依部帶入（題目順序已用固定種子重排）。
+   存放：S.assess = { meta:{cls,name}, lessons:{ L125:{ans:[],quiz:{score,total,date,tries},hw:{see,prob,act},hwDone,hwDate} } }
+   不上雲：作業與測驗只存在這支手機；按「分享」才用手機的分享功能送到小家群組與助教。 */
+const ASSESS = {"L34":{"zh":{"quiz":[{"q":"本課說「獨一的主」（申6:4）最準確的意思是什麼？","o":["只對以色列人有效","只是教義名詞","神只有一個，這是數學題","一份誓約：問的不是「你認為有幾位神」，是「你把心交給誰」"],"a":3,"e":"示瑪的下一句不是「你要記住」，而是「你要盡心愛祂」（申6:5）。"},{"q":"獨一性的三個層次依序是？","o":["天上、地上、地底","存有上、敬拜上、忠誠上","歷史上、教義上、禮儀上","過去、現在、將來"],"a":1,"e":"賽44:6；出20:3；申6:5。華人教會常只講第一層，而聖經最看重第三層。"},{"q":"雅2:19「鬼魔也信，卻是戰驚」提醒我們什麼？","o":["鬼魔比人更有信心","教義上完全正確，在忠誠上可以完全不及格","信一位神就足夠","不要相信鬼魔"],"a":1,"e":"檢驗方式：遇事時的第一個動作，心交給誰。"},{"q":"「都拜一拜更保險」在本課為什麼不成立？","o":["因為其他神更厲害","因為會被人批評","因為太花時間","祂要的不是名單上的一席之地，是唯一的位置"],"a":3,"e":"排他的要求配上完全的給予，才是完整的福音——祂把獨生子都給了。"}],"hw":{"see":"遇到難處時，我的第一個動作是向誰求？是祂，還是別的倚靠？","prob":"我心裡有沒有一個「名單上的位置」，其實是替代神的倚靠？","act":"這週我要做的一件事（例如：每天讀申6:4-5，並在遇事時的第一個反應就先禱告）："}},"en":{"quiz":[{"q":"What is the most accurate meaning of \"the Lord is one\" (Deut 6:4) in this lesson?","o":["God is numerically one, a math question","Valid only for Israelites","A covenant oath: it asks not \"how many gods do you think there are\" but \"to whom do you give your heart\"","Only a doctrinal term"],"a":2,"e":"The line after the Shema is not \"remember it\" but \"love him with all your heart\" (Deut 6:5)."},{"q":"What are the three levels of oneness, in order?","o":["Past, present, future","In history, in doctrine, in ritual","In being, in worship, in allegiance","Heaven, earth, underworld"],"a":2,"e":"Isa 44:6; Exod 20:3; Deut 6:5. Chinese churches often teach only the first, while Scripture most values the third."},{"q":"What does James 2:19, \"even the demons believe, and shudder,\" remind us?","o":["Do not trust demons","Demons have more faith than people","Believing in one God is enough","I can be doctrinally perfect and fail completely in allegiance"],"a":3,"e":"The test: my first move when trouble comes, to whom I give my heart."},{"q":"Why does \"worship them all, it is safer\" fail in this lesson?","o":["He wants not a seat on the list but the only place","Because people would criticise","Because other gods are stronger","Because it takes too long"],"a":0,"e":"An exclusive demand joined to complete giving is the whole gospel: he gave his only Son."}],"hw":{"see":"When trouble comes, to whom do I turn first: him, or something else I lean on?","prob":"Is there a \"seat on my list\" that is really a substitute for God?","act":"The one thing I will do this week (for example: read Deut 6:4-5 daily and pray first at the first reaction to trouble):"}}},"L35":{"zh":{"quiz":[{"q":"「三位一體」這個詞不在聖經裡，本課怎麼處理？","o":["因此不可使用","它就是聖經的額外啟示","術語是為了不失去任何一段經文而造的圍籬，本課先把資料攤開，再給名字","只有神學家需要"],"a":2,"e":"術語不是額外的啟示，是圍籬。"},{"q":"太28:19「奉父、子、聖靈的名」有什麼值得注意？","o":["「名」是複數","「名」是單數——一個名，三位共有","次序無意義","只提到父"],"a":1,"e":"同一本書堅持只有一位神，卻把神的名分別歸給父、子、聖靈。"},{"q":"弗4:30「不要叫神的聖靈擔憂」說明什麼？","o":["聖靈是一種能力","聖靈與父無關","聖靈只是比喻","聖靈是一位，能力不會擔憂"],"a":3,"e":"徒5:3-4 欺哄聖靈就是欺哄神。"},{"q":"約20:28 多馬說「我的主！我的神！」耶穌的反應是什麼？","o":["沉默離開","指責他","沒有更正他","立刻更正他"],"a":2,"e":"耶穌接受了這個稱呼，沒有更正。"}],"hw":{"see":"我心中的聖靈，是一股力量，還是一位？","prob":"我是否曾為了讓道理整齊，而跳過某一段經文？","act":"這週我要做的一件事（例如：用太28:19、約20:28、徒5:3-4 三處，寫下聖經如何說出三位）："}},"en":{"quiz":[{"q":"\"Trinity\" is not in the Bible. How does the lesson handle this?","o":["It is an extra revelation","Only theologians need it","The term is a fence made so that no passage is lost; this lesson lays out the data first and names it afterward","So it must not be used"],"a":2,"e":"The term is not an additional revelation but a fence."},{"q":"What is notable about \"in the name of the Father, Son and Holy Spirit\" in Matt 28:19?","o":["\"Name\" is plural","The order means nothing","Only the Father is mentioned","\"Name\" is singular: one name shared by three"],"a":3,"e":"The same book insists there is one God yet ascribes God's name to Father, Son and Spirit."},{"q":"What does Eph 4:30, \"do not grieve the Holy Spirit,\" show?","o":["The Spirit is unrelated to the Father","The Spirit is a person; a power cannot be grieved","The Spirit is a power","The Spirit is only a metaphor"],"a":1,"e":"Acts 5:3-4: lying to the Holy Spirit is lying to God."},{"q":"When Thomas says \"My Lord and my God!\" (John 20:28), how does Jesus respond?","o":["Corrects him at once","Rebukes him","Does not correct him","Leaves in silence"],"a":2,"e":"Jesus accepts the title without correcting it."}],"hw":{"see":"Is the Holy Spirit in my mind a force, or a person?","prob":"Have I ever skipped a passage to make the doctrine tidy?","act":"The one thing I will do this week (for example: using Matt 28:19, John 20:28, Acts 5:3-4, write how Scripture says three):"}}},"L36":{"zh":{"quiz":[{"q":"本課說「三位一體」是什麼？","o":["一道圍籬——為了用最少的話同時守住所有的經文","額外的啟示","教會的發明","一道數學題"],"a":0,"e":"每一次有人把它拆掉，就會有一段經文掉出去。"},{"q":"「是什麼」與「是誰」分別對應什麼？","o":["本質（what）與位格（who）","位格與本質","本質與本質","位格與位格"],"a":0,"e":"在受造界這兩個答案永遠一比一；聖經呈現的是一個本質、三個位格，不在同一個意義上，所以不是矛盾。"},{"q":"來1:3「本體的真像」（印章壓出的印痕）顯示什麼？","o":["子與父同質，彼此有別","子是父的另一個名字","子是受造者","子比父小"],"a":0,"e":"約1:1「道與神同在，道就是神」，一句話裡有區別也有同一。"},{"q":"本課對「A級」與「次要」的原則是什麼？","o":["A級不可通融，次要不可分裂","次要的更重要","都可以改","都不可通融"],"a":0,"e":"猶3 要竭力爭辯的是一次交付聖徒的真道，而不是每個說法。"}],"hw":{"see":"「一加一加一不等於三」這個問題，我現在能用「本質」與「位格」解釋嗎？","prob":"我是否曾因為次要的說法，與弟兄姊妹爭吵？","act":"這週我要做的一件事（例如：讀約1:1 與來1:3，寫出「區別」與「同一」各一句）："}},"en":{"quiz":[{"q":"What does the lesson say \"Trinity\" is?","o":["An invention of the church","A fence: using the fewest words to keep all the passages at once","A math problem","An additional revelation"],"a":1,"e":"Every time someone tears it down, a passage falls out."},{"q":"What do \"what\" and \"who\" correspond to?","o":["Person and person","Person and essence","Essence and essence","Essence (what) and person (who)"],"a":3,"e":"In creation the two answers are always one to one; Scripture presents one essence and three persons, not in the same sense, so there is no contradiction."},{"q":"What does \"exact imprint of his nature\" (Heb 1:3, the mark pressed by a seal) show?","o":["The Son is another name for the Father","The Son is less than the Father","The Son is a creature","The Son shares the Father's nature and is distinct from him"],"a":3,"e":"John 1:1, \"the Word was with God, and the Word was God\": distinction and sameness in one sentence."},{"q":"What is the lesson's principle on \"A-level\" and \"secondary\" matters?","o":["Both may be changed","A-level may not be compromised; secondary matters must not divide","Secondary matters are more important","Neither may be compromised"],"a":1,"e":"Jude 3 calls us to contend for the faith once delivered, not for every formulation."}],"hw":{"see":"Can I now explain \"one plus one plus one is not three\" with \"essence\" and \"person\"?","prob":"Have I quarrelled with brothers and sisters over secondary formulations?","act":"The one thing I will do this week (for example: read John 1:1 and Heb 1:3 and write one sentence each for \"distinction\" and \"sameness\"):"}}},"L37":{"zh":{"quiz":[{"q":"「神造人以前，祂愛誰？」本課的回答是什麼？","o":["愛自己的屬性","祂還沒有愛","創立世界以前，父就愛子（約17:24）","愛天使"],"a":2,"e":"神不是造了人以後才開始愛的。"},{"q":"為什麼「神就是愛」只有三一講得通？","o":["因為神有三個形象","因為愛有三種","若神只有一個位格，造人以前祂沒有愛的對象，愛就成了造人後的活動，神需要受造界才能成為愛，違反祂的自存","因為三一是傳統"],"a":2,"e":"祂不需要我，因為祂裡面本來就有愛的關係；而祂仍然要我——這是純粹的恩典。"},{"q":"約17:26「使你所愛我的愛在他們裡面」意思是什麼？","o":["父愛子的那份愛，也被帶進我們裡面","神愛耶穌，不愛我","愛是我的成就","只是禮貌的祝福"],"a":0,"e":"約15:9 耶穌愛我們，正如父愛祂一樣。"},{"q":"我與那份愛的關係是什麼？","o":["我要靠表現維持","我是那份愛的原因","我要配得它","我是神的豐盛被分享，不是神的空缺被填滿；我不是那份愛的原因，也不會是它停止的原因"],"a":3,"e":"羅5:5 神的愛已經被聖靈澆灌在我們心裡。"}],"hw":{"see":"我是否曾覺得神的愛要靠我的表現維持？","prob":"我是否把「神就是愛」當成一句形容，而不是一句關於祂本體的話？","act":"這週我要做的一件事（例如：讀約17:24-26，用「創立世界以前」開頭，寫一句感謝）："}},"en":{"quiz":[{"q":"\"Before creating people, whom did God love?\" What is the lesson's answer?","o":["Angels","He had not yet loved","His own attributes","Before the foundation of the world the Father loved the Son (John 17:24)"],"a":3,"e":"God did not begin to love only after creating people."},{"q":"Why does \"God is love\" make sense only with the Trinity?","o":["Because love has three kinds","Because God has three images","Because the Trinity is tradition","If God were one person, before creation he had no one to love; love would become an activity after creation, God would need creation to become love, contradicting his self-existence"],"a":3,"e":"He does not need me because love already exists within him; yet he still wants me: pure grace."},{"q":"What does John 17:26, \"that the love with which you have loved me may be in them,\" mean?","o":["Only a polite blessing","The love the Father has for the Son is brought into us","God loves Jesus, not me","Love is my achievement"],"a":1,"e":"John 15:9: Jesus loves us just as the Father loved him."},{"q":"What is my relation to that love?","o":["I maintain it by performance","I am God's fullness shared, not God's emptiness filled; I am not the cause of that love, so I cannot be the cause of its stopping","I am its cause","I must deserve it"],"a":1,"e":"Rom 5:5: God's love has been poured into our hearts by the Holy Spirit."}],"hw":{"see":"Have I felt that God's love is maintained by my performance?","prob":"Do I treat \"God is love\" as a description, not a statement about his being?","act":"The one thing I will do this week (for example: read John 17:24-26 and write one thanksgiving beginning \"before the foundation of the world\"):"}}},"L38":{"zh":{"quiz":[{"q":"本課說必須拆掉的流行說法是什麼？","o":["聖靈是印記","三位一起救我","耶穌是神","父很生氣要處罰，耶穌跳出來求情，父看在兒子面子上才勉強放過"],"a":3,"e":"十字架不是子改變了父的心意；十字架是父的心意（約3:16；約16:27）。"},{"q":"弗1:3-14 的三段分別是什麼？","o":["聖靈揀選、子救贖、父為印記","父揀選、子救贖、聖靈為印記","子揀選、父救贖、聖靈為印記","三位都只有一個作用"],"a":1,"e":"三段都以「使他的榮耀得著稱讚」作結；救恩是三位從頭到尾一起做的一件事。"},{"q":"加4:6 我能叫「阿爸，父」，是誰叫的？","o":["耶穌代替我說","我自己的信心","教會代禱","聖靈在我裡面叫的"],"a":3,"e":"羅8:15-16；聖靈是印記與憑據，訂金的性質決定了餘款一定會來。"},{"q":"來9:14「基督藉著永遠的靈，將自己獻給神」說明什麼？","o":["父不在場","聖靈缺席","十字架上只有子","十字架上三位都在"],"a":3,"e":"救恩不是耶穌說服了一位不情願的父。"}],"hw":{"see":"我心中的父，是嚴厲的，還是「父自己愛你們」的那一位？","prob":"我是否把耶穌當成「保護我免於父」的角色？","act":"這週我要做的一件事（例如：讀約16:27 並說「父自己愛我」，再向父禱告）："}},"en":{"quiz":[{"q":"What popular saying does the lesson say must be dismantled?","o":["Jesus is God","The Spirit is a seal","The Father is angry and wants to punish, Jesus steps in to plead, and the Father reluctantly relents for the Son's sake","The three together save me"],"a":2,"e":"The cross is not the Son changing the Father's mind; the cross is the Father's mind (John 3:16; John 16:27)."},{"q":"What are the three sections of Eph 1:3-14?","o":["Each of the three has only one role","Spirit chooses, Son redeems, Father seals","Father chooses, Son redeems, Spirit seals","Son chooses, Father redeems, Spirit seals"],"a":2,"e":"All three end \"to the praise of his glory\"; salvation is one work done by all three from start to finish."},{"q":"Who cries \"Abba, Father\" in Gal 4:6?","o":["The Spirit in me","Jesus on my behalf","The church's intercession","My own faith"],"a":0,"e":"Rom 8:15-16; the Spirit is seal and guarantee, and the nature of a deposit guarantees the balance will come."},{"q":"What does Heb 9:14, \"through the eternal Spirit offered himself to God,\" show?","o":["The Spirit was absent","All three persons were at the cross","Only the Son was at the cross","The Father was absent"],"a":1,"e":"Salvation is not Jesus persuading an unwilling Father."}],"hw":{"see":"Is the Father in my mind stern, or the one of \"the Father himself loves you\"?","prob":"Do I treat Jesus as one who protects me from the Father?","act":"The one thing I will do this week (for example: read John 16:27, say \"the Father himself loves me,\" and then pray to the Father):"}}},"L39":{"zh":{"quiz":[{"q":"本課說合一的標準是什麼？","o":["沒有不同意見","「正如我們一樣」——以三一為標準","大家都一樣","組織上的整齊"],"a":1,"e":"約17:21「正如你父在我裡面，我在你裡面」；位格從未消失，而彼此完全敞開。"},{"q":"弗4:3 說合一是「保守」而不是什麼？","o":["維持","等待","尋找","製造"],"a":3,"e":"合一是聖靈所賜的，我的工作是保守，不是製造。"},{"q":"加2:11 保羅「當面抵擋」彼得，對合一的啟示是什麼？","o":["合一要求服從領袖","說出不同意見不是破壞合一——合一不等於沉默","不要公開說出分歧","保羅破壞了合一"],"a":1,"e":"一個要求我消失才能達成的合一，模型錯了。"},{"q":"約17:21 說合一的驗收在哪裡？","o":["在規定的整齊","在圈外的人是否因此相信","在教會的人數","在裡面的感覺"],"a":1,"e":"約13:35 眾人因彼此相愛就認出門徒。"}],"hw":{"see":"我是否曾因為怕「破壞合一」而不敢說出不同意見？","prob":"我是否曾用「為了合一」壓過別人？","act":"這週我要做的一件事（例如：用愛心說出一個一直不敢說的不同看法，內容堅持、態度尊重）："}},"en":{"quiz":[{"q":"What does the lesson say is the standard of unity?","o":["\"Just as we are\": the Trinity as standard","Everyone alike","Organisational uniformity","No differing opinions"],"a":0,"e":"John 17:21, \"just as you, Father, are in me and I in you\"; the persons never disappear, and are completely open to each other."},{"q":"Eph 4:3 says unity is to be \"kept,\" not what?","o":["Searched for","Manufactured","Waited for","Maintained"],"a":1,"e":"Unity is given by the Spirit; my work is to keep it, not make it."},{"q":"Paul \"opposed Peter to his face\" in Gal 2:11. What does it show about unity?","o":["Unity requires obeying the leader","Voicing disagreement does not break unity: unity is not silence","Paul broke unity","Never voice disagreement publicly"],"a":1,"e":"A unity that requires me to disappear has the wrong model."},{"q":"Where does John 17:21 say unity is verified?","o":["In uniform rules","In whether outsiders believe because of it","In the size of the church","In inner feeling"],"a":1,"e":"John 13:35: all will know we are disciples by our love for one another."}],"hw":{"see":"Have I ever been afraid to voice disagreement for fear of \"breaking unity\"?","prob":"Have I used \"for the sake of unity\" to override someone?","act":"The one thing I will do this week (for example: say in love a disagreement I have kept back, firm in content, respectful in manner):"}}}};
+let AS_TMR = null;
+function asEn(){ return lang() === 'en'; }
+function asT(z, e){ return asEn() ? e : z; }
+function asBank(id){ const b = ASSESS[id]; return b ? (asEn() ? b.en : b.zh) : null; }
+function asRoot(){ S.assess = S.assess || {}; S.assess.meta = S.assess.meta || { cls:'', name:'' }; S.assess.lessons = S.assess.lessons || {}; return S.assess; }
+function asSt(id){ const r = asRoot(); return r.lessons[id] = r.lessons[id] || { ans:[], quiz:null, hw:{ see:'', prob:'', act:'' }, hwDone:false, hwDate:'' }; }
+function asLen(s){ return String(s || '').replace(/\s+/g, '').length; }
+function asMin(){ return asEn() ? 40 : 20; }
+function asToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function asFlush(){            // 把畫面上正在輸入的欄位先存進 state
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id'), st = asSt(id), m = asRoot().meta;
+  const v = k => { const e = root.querySelector('[data-f="' + k + '"]'); return e ? e.value : null; };
+  ['see', 'prob', 'act'].forEach(k => { const x = v(k); if (x !== null) st.hw[k] = x; });
+  const c = v('cls'), n = v('name'); if (c !== null) m.cls = c; if (n !== null) m.name = n;
+}
+function asInput(){ clearTimeout(AS_TMR); AS_TMR = setTimeout(() => { asFlush(); save(); asCounters(); }, 350); }
+function asCounters(){
+  const root = $('#assess'); if (!root) return;
+  const mn = asMin();
+  root.querySelectorAll('[data-cnt]').forEach(el => {
+    const t = root.querySelector('[data-f="' + el.getAttribute('data-cnt') + '"]'); if (!t) return;
+    const n = asLen(t.value); el.textContent = n + ' / ' + mn + (n >= mn ? ' ✓' : '');
+  });
+}
+function asPick(i, j){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (st.quiz) return;                      // 交卷後不可再改，要改請按「重做」
+  st.ans[i] = j; save(); asRefresh();
+}
+function asSubmitQuiz(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), b = asBank(id);
+  if (b.quiz.some((_, i) => st.ans[i] === undefined || st.ans[i] === null)){ toast(asT('還有題目沒作答', 'Some questions are unanswered')); return; }
+  const score = b.quiz.reduce((s, q, i) => s + (st.ans[i] === q.a ? 1 : 0), 0);
+  st.quiz = { score:score, total:b.quiz.length, date:asToday(), tries:((st.quiz && st.quiz.tries) || (st.tries || 0)) + 1 };
+  st.tries = st.quiz.tries; save(); asRefresh();
+  toast(asT('已交卷：' + score + ' / ' + b.quiz.length, 'Submitted: ' + score + ' / ' + b.quiz.length));
+}
+function asRetry(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  st.ans = []; st.quiz = null; save(); asRefresh();
+}
+function asSubmitHw(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id), mn = asMin();
+  if (['see', 'prob', 'act'].some(k => asLen(st.hw[k]) < mn)){
+    save(); toast(asT('每段至少 ' + mn + ' 字，已先存成草稿', 'At least ' + mn + ' characters in each part; saved as a draft')); asCounters(); return;
+  }
+  st.hwDone = true; st.hwDate = asToday(); save(); asRefresh(); toast(asT('作業已完成，感謝主', 'Assignment completed. Thanks be to God'));
+}
+function asReopenHw(){ asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id); st.hwDone = false; save(); asRefresh(); }
+function asReport(id){
+  const L = CACHE[id] ? enLesson(CACHE[id]) : null, st = asSt(id), m = asRoot().meta, b = asBank(id);
+  const partNo = L ? L.part : 0;
+  const head = asEn()
+    ? '[321 Theology | Part ' + AS_EN[partNo] + ' ' + (ENC.parts[partNo] || '') + ' | Self-assessment]'
+    : '【321學神神學｜第' + AS_CN[partNo] + '部 ' + (L ? L.partName : '') + '｜自我評量】';
+  const lines = [head];
+  lines.push(asEn() ? ('Class: ' + (m.cls || '-') + '   Name: ' + (m.name || '-'))
+                    : ('班級：' + (m.cls || '－') + '　姓名：' + (m.name || '－')));
+  lines.push(asEn() ? ('Lesson ' + L.number + ': ' + L.title + ' (' + asToday() + ')')
+                    : ('第' + L.number + '課　' + L.title + '（' + asToday() + '）'));
+  lines.push(asEn() ? ('Quiz: ' + st.quiz.score + ' / ' + st.quiz.total + (st.quiz.tries > 1 ? ' (attempt ' + st.quiz.tries + ')' : ''))
+                    : ('測驗：' + st.quiz.score + '／' + st.quiz.total + (st.quiz.tries > 1 ? '（第 ' + st.quiz.tries + ' 次作答）' : '')));
+  lines.push('');
+  lines.push(asEn() ? 'Assignment' : '作業');
+  lines.push((asEn() ? 'What I saw: ' : '我的看見：') + '\n' + st.hw.see.trim());
+  lines.push((asEn() ? 'My question: ' : '我的問題：') + '\n' + st.hw.prob.trim());
+  lines.push((asEn() ? 'My action: ' : '我的行動：') + '\n' + st.hw.act.trim());
+  return lines.join('\n');
+}
+async function asShare(){
+  asFlush(); const id = $('#assess').getAttribute('data-id'), st = asSt(id);
+  if (!st.quiz || !st.hwDone){ toast(asT('請先交卷並完成作業', 'Submit the quiz and complete the assignment first')); return; }
+  if (!asRoot().meta.cls.trim()){ toast(asT('請先填班級名稱', 'Please enter your class name first')); const e = $('#assess [data-f="cls"]'); if (e) e.focus(); return; }
+  save();
+  const text = asReport(id);
+  if (navigator.share){ try { await navigator.share({ text:text }); st.sharedAt = asToday(); save(); asRefresh(); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); st.sharedAt = asToday(); save(); asRefresh();
+        toast(asT('已複製，請貼到同班小家群組，並傳給助教', 'Copied. Paste it into your class group and send it to your assistant')); return; } catch(e){}
+  prompt(asT('請複製下面的內容，貼到小家群組與助教', 'Copy this text and paste it into your group and to your assistant'), text);
+}
+function asInner(id){
+  const b = asBank(id); if (!b) return '';
+  const st = asSt(id), m = asRoot().meta, done = !!st.quiz, mn = asMin();
+  let h = `<p class="eyebrow">${esc(asT('自我評量 · 作業與測驗', 'Self-assessment · assignment and quiz'))}</p>
+    <p class="muted" style="margin:0 0 12px">${esc(asT('評量是一面鏡子，不是一把尺。焦點在耶穌，不在分數。資料只存在這支手機，按「分享」才會送出。', 'An assessment is a mirror, not a ruler. The focus is Jesus, not the score. Everything stays on this phone until you tap Share.'))}</p>
+    <div class="btnrow" style="margin:0 0 14px;gap:8px;flex-wrap:wrap">
+      <input data-f="cls" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('班級名稱', 'Class name'))}" value="${esc(m.cls)}" oninput="asInput()">
+      <input data-f="name" style="flex:1 1 120px;min-width:0;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit" placeholder="${esc(asT('姓名', 'Your name'))}" value="${esc(m.name)}" oninput="asInput()"></div>`;
+  h += `<p class="eyebrow" style="margin-top:6px">${esc(asT('一、測驗', '1. Quiz'))}${done ? ' · ' + st.quiz.score + ' / ' + st.quiz.total : ''}</p>`;
+  b.quiz.forEach((q, i) => {
+    h += `<p style="margin:12px 0 6px;font-weight:600;line-height:1.6">${i + 1}. ${esc(q.q)}</p>`;
+    q.o.forEach((o, j) => {
+      const sel = st.ans[i] === j;
+      let mark = '', bg = sel ? 'background:rgba(0,0,0,.06);' : '';
+      if (done){ if (j === q.a){ mark = ' ✓'; bg = 'background:rgba(40,140,70,.14);'; } else if (sel){ mark = ' ✗'; bg = 'background:rgba(190,60,50,.12);'; } }
+      h += `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line,#d8d8d8);border-radius:10px;line-height:1.55;${bg}">
+        <input type="radio" name="aq${i}" ${sel ? 'checked' : ''} ${done ? 'disabled' : ''} onchange="asPick(${i},${j})" style="margin-top:4px"><span>${esc(o)}${mark}</span></label>`;
+    });
+    if (done) h += `<p class="muted" style="margin:4px 0 0;line-height:1.7">${esc(q.e)}</p>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${done
+    ? `<button class="btn" onclick="asRetry()">${esc(asT('重做測驗', 'Retake the quiz'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitQuiz()">${esc(asT('交卷', 'Submit quiz'))}</button>`}</div>`;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('二、作業：看見、問題、行動', '2. Assignment: see, question, act'))}${st.hwDone ? ' · ' + esc(asT('已完成 ', 'Done ') + st.hwDate) : ''}</p>
+    <p class="muted" style="margin:0 0 6px">${esc(asT('重在真實，不在漂亮。每段至少 ' + mn + ' 字。', 'Be honest rather than polished. At least ' + mn + ' characters in each part.'))}</p>`;
+  [['see', asT('我的看見', 'What I saw')], ['prob', asT('我的問題', 'My question')], ['act', asT('我的行動', 'My action')]].forEach(x => {
+    h += `<label style="display:block;margin:10px 0 4px;font-weight:600">${esc(x[1])} <span class="muted" data-cnt="${x[0]}" style="font-weight:400"></span></label>
+      <p class="muted" style="margin:0 0 4px;line-height:1.6">${esc(b.hw[x[0]])}</p>
+      <textarea data-f="${x[0]}" rows="3" style="width:100%;box-sizing:border-box" ${st.hwDone ? 'readonly' : ''} oninput="asInput()">${esc(st.hw[x[0]])}</textarea>`;
+  });
+  h += `<div class="btnrow" style="margin:12px 0 4px">${st.hwDone
+    ? `<button class="btn" onclick="asReopenHw()">${esc(asT('修改作業', 'Edit assignment'))}</button>`
+    : `<button class="btn pri" onclick="asSubmitHw()">${esc(asT('完成作業', 'Complete assignment'))}</button>`}</div>`;
+  const ready = done && st.hwDone;
+  h += `<p class="eyebrow" style="margin-top:16px">${esc(asT('三、分享給小家與助教', '3. Share with your group and assistant'))}${st.sharedAt ? ' · ' + esc(asT('已分享 ', 'Shared ') + st.sharedAt) : ''}</p>
+    <p class="muted" style="margin:0 0 8px;line-height:1.7">${esc(asT('報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。', 'The report starts with your class, name, quiz score and assignment. Tap, choose LINE or WhatsApp, send it to your class group, and to your assistant.'))}</p>
+    <div class="btnrow" style="margin:0"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">${esc(asT('分享給小家與助教', 'Share with group and assistant'))}</button></div>
+    ${ready ? '' : `<p class="muted" style="margin:6px 0 0">${esc(asT('需先交卷並完成作業。', 'Submit the quiz and complete the assignment first.'))}</p>`}`;
+  return h;
+}
+function assessHTML(L){
+  if (!ASSESS[L.id]) return '';
+  return `<div class="card" id="assess" data-id="${L.id}">${asInner(L.id)}</div>`;
+}
+function asRefresh(){
+  const root = $('#assess'); if (!root) return;
+  const id = root.getAttribute('data-id');
+  root.innerHTML = asInner(id); asPaint();
+}
+function asPaint(){
+  asCounters();
+  try { if (typeof paintLang === 'function') paintLang($('#assess')); } catch(e){}
+}
 </script>
 <script>
 /* ===== 部際導覽（工具頁）：回書架、上一部、下一部、本冊全書合集版 =====
