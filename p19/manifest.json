@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p19/",
+  "name": "321學神神學｜末世論",
+  "short_name": "神學19末世論",
+  "description": "第十九部：末世論——結局，與今天早上怎麼起床",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F5E5E",
+  "theme_color": "#1F5E5E",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

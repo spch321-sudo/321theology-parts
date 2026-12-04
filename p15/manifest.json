@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p15/",
+  "name": "321學神神學｜教會論",
+  "short_name": "神學15教會論",
+  "description": "第十五部：教會論——基督的身體，神的家",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1E3A5F",
+  "theme_color": "#1E3A5F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

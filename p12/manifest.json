@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p12/",
+  "name": "321學神神學｜救恩論",
+  "short_name": "神學12救恩論",
+  "description": "第十二部：救恩論——救恩的全景，從祂開始到祂完成",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F5E5E",
+  "theme_color": "#1F5E5E",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

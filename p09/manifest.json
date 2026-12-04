@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p09/",
+  "name": "321學神神學｜罪論",
+  "short_name": "神學9罪論",
+  "description": "第九部：罪論——哪裡出了錯",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6E2F3F",
+  "theme_color": "#6E2F3F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

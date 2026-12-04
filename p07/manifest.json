@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p07/",
+  "name": "321學神神學｜創造論與護理論",
+  "short_name": "神學7創造論與護理論",
+  "description": "第七部：創造論與護理論——從無創造，此刻托住",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1E3A5F",
+  "theme_color": "#1E3A5F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

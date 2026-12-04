@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p18/",
+  "name": "321學神神學｜神國論",
+  "short_name": "神學18神國論",
+  "description": "第十八部：神國論——王已經來了，而祂還要來",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3D3F7A",
+  "theme_color": "#3D3F7A",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

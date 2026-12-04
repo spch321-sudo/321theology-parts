@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p14/",
+  "name": "321學神神學｜聖靈論",
+  "short_name": "神學14聖靈論",
+  "description": "第十四部：聖靈論——祂今天在我裡面做什麼",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8B3A2F",
+  "theme_color": "#8B3A2F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

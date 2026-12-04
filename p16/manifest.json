@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p16/",
+  "name": "321學神神學｜基督教倫理",
+  "short_name": "神學16基督教倫理",
+  "description": "第十六部：基督教倫理——聖經沒有明說的事，我怎麼判斷",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5B4A1E",
+  "theme_color": "#5B4A1E",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

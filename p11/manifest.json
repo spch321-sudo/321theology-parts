@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p11/",
+  "name": "321學神神學｜基督論",
+  "short_name": "神學11基督論",
+  "description": "第十一部：基督論——把那位基督完整地講出來",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8B5E1A",
+  "theme_color": "#8B5E1A",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

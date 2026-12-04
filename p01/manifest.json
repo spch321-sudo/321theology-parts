@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p01/",
+  "name": "321學神神學｜神學導論",
+  "short_name": "神學1神學導論",
+  "description": "第一部：神學導論——我們如何認識神",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1E3A5F",
+  "theme_color": "#1E3A5F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

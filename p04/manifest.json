@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p04/",
+  "name": "321學神神學｜聖約論",
+  "short_name": "神學4聖約論",
+  "description": "第四部：聖約論——神如何與人立約",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6E2F3F",
+  "theme_color": "#6E2F3F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

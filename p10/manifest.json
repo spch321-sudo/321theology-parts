@@ -1,0 +1,26 @@
+{
+  "id": "/321theology-parts/p10/",
+  "name": "321學神神學｜苦難神學",
+  "short_name": "神學10苦難神學",
+  "description": "第十部：苦難神學——當良善看起來不成立時",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4A3B6B",
+  "theme_color": "#4A3B6B",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
