@@ -354,6 +354,18 @@ def load_assess(n):
 
 
 # ───────────────────────── 主流程 ─────────────────────────
+def write_xj(pdir, color, app_zh, app_en, version, back='index.html'):
+    """我的小家：xj.html（宿主頁）＋xj.js（空中團契小家模組，原樣複製）"""
+    tpl = (ROOT / 'xj' / 'xj.tpl.html').read_text(encoding='utf-8')
+    cfg = json.dumps({'appZ': app_zh, 'appE': app_en, 'back': back}, ensure_ascii=False)
+    scm = (ROOT / 'xj' / 'scm.json').read_text(encoding='utf-8').strip()
+    html = (tpl.replace('/*__COLOR__*/', color).replace('/*__CFG__*/{}', cfg)
+               .replace('/*__SCM__*/{}', scm).replace('/*__VER__*/', version))
+    assert '/*__' not in html
+    (pdir / 'xj.html').write_text(html, encoding='utf-8')
+    shutil.copy2(ROOT / 'xj' / 'xj.js', pdir / 'xj.js')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', required=True, help='來源冊的資料夾（含 index.html 與共用 js、圖示）')
@@ -405,10 +417,11 @@ def main():
              "  spkRebind();                                    // 任何重繪之後，朗讀標示都要接回去\n  if (typeof asPaint === 'function') asPaint();", 1),
             (f'<script src="cpar.js?v={version}">', '<script>\n' + js + '</script>\n' + f'<script src="cpar.js?v={version}">', 1),
         ]
+    xjentry_js = (ROOT / 'xj' / 'xjentry.js').read_text(encoding='utf-8')
     nav_js = (ROOT / 'nav.js').read_text(encoding='utf-8').replace('/*__PARTNAV_DATA__*/{}', dump_for_script(nav_data(n)))
     edits += [
         ('    <button class="row" onclick="vLoci()">', "    ${typeof navRows === 'function' ? navRows() : ''}\n    <button class=\"row\" onclick=\"vLoci()\">", 1),
-        (f'<script src="cpar.js?v={version}">', '<script>\n' + nav_js + '</script>\n' + f'<script src="cpar.js?v={version}">', 1),
+        (f'<script src="cpar.js?v={version}">', '<script>\n' + nav_js + '</script>\n' + '<script>\n' + xjentry_js + '</script>\n' + f'<script src="cpar.js?v={version}">', 1),
     ]
     shell_all = apply_edits(shell_all, edits)
     shell_parts = iter(shell_all.split('\u0000'))
@@ -423,6 +436,7 @@ def main():
     for f in SHARED_JS:
         shutil.copy2(src / f, pdir / f)
     (pdir / 'version.json').write_text(json.dumps({'v': version}), encoding='utf-8')
+    write_xj(pdir, color, f'321學神神學｜{meta_zh["name"]}', f'321 Theology | {meta_en["name"]}', version)
 
     sw = (src / 'sw.js').read_text(encoding='utf-8')
     sw = apply_edits(sw, [
@@ -430,6 +444,8 @@ def main():
         (re.search(r"const CACHE_VERSION = '([^']+)'", sw).group(0), f"const CACHE_VERSION = '{version}'", 1),
         (f"const PFX = '{V['gid']}-';", f"const PFX = 'tparts-p{n:02d}-';", 1),
     ])
+    sw = sw.replace("'./peerjs.min.js']", "'./peerjs.min.js', './xj.html', './xj.js']", 1)
+    assert './xj.html' in sw, 'sw.js 預快取清單改不到'
     (pdir / 'sw.js').write_text(sw, encoding='utf-8')
 
     manifest = {
