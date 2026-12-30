@@ -57,6 +57,9 @@ def main():
         # 還原檢查：拿掉提示、把 <strong> 標題換回 ## 之後，必須與來源逐字相同（證明沒有誤改其他內容）
         def undo(o):
             t = json.dumps(o, ensure_ascii=False)
+            XP = r'<a class=\\"xpart\\" href=\\"\.\./p\d\d/\\" style=\\"[^"\\]*\\">'
+            t = re.sub(r'（見' + XP + r'第[一二三四五六七八九十]+部</a>）', '', t)
+            t = re.sub(r' \(see ' + XP + r'Part [A-Za-z]+</a>\)', '', t)
             t = re.sub(r'（見第[一二三四五六七八九十]+部）', '', t)
             t = re.sub(r' \(see Part [A-Za-z]+\)', '', t)
             return t
@@ -194,6 +197,7 @@ def main():
     rows = []
     for i in ids:
         blob = re.sub(r'<[^>]+>', '', json.dumps(O.lessons[i], ensure_ascii=False).replace('\\n', ' '))
+        blob = re.sub(r'（見<a class="xpart"[^>]*>第[一二三四五六七八九十]+部</a>）', '', blob)
         blob = re.sub(r'（見第[一二三四五六七八九十]+部）', '', blob)  # 建置時加的提示不算原文引用
         for mm in re.finditer(r'第([一二三四五六七八九十百]+)課', blob):
             k = zhn(mm.group(1))

@@ -40,10 +40,16 @@ class Ctx:
     def __init__(self, n, lo, hi):
         self.n, self.lo, self.hi = n, lo, hi
         self.hints = []   # (原文, 提示)
+        self.in_a = False
         self.seen = set()  # 目前這一段 HTML 裡已經加過提示的課號（同一課只在第一次出現時加）
 
     def out_of_part(self, k):
         return k in LESSON_PART and not (self.lo <= k <= self.hi)
+
+
+def _link(pre, label, post, n):
+    return (f'{pre}<a class="xpart" href="../p{n:02d}/" style="text-decoration:underline;'
+            f'text-underline-offset:2px">{label}</a>{post}')
 
 
 def _text(s, lang, cx):
@@ -59,7 +65,9 @@ def _text(s, lang, cx):
         cx.seen.add(k)
         h = f'（見第{ZH_NUM[LESSON_PART[k]]}部）'
         cx.hints.append((m.group(0), h))
-        return m.group(0) + h
+        if cx.in_a:
+            return m.group(0) + h
+        return m.group(0) + _link('（見', f'第{ZH_NUM[LESSON_PART[k]]}部', '）', LESSON_PART[k])
 
     def zh_l(m):
         k = int(m.group(1))
@@ -70,7 +78,9 @@ def _text(s, lang, cx):
         cx.seen.add(k)
         h = f'（見第{ZH_NUM[LESSON_PART[k]]}部）'
         cx.hints.append((m.group(0), h))
-        return m.group(0) + h
+        if cx.in_a:
+            return m.group(0) + h
+        return m.group(0) + _link('（見', f'第{ZH_NUM[LESSON_PART[k]]}部', '）', LESSON_PART[k])
 
     def en_l(m):
         k = int(m.group(1))
@@ -81,7 +91,9 @@ def _text(s, lang, cx):
         cx.seen.add(k)
         h = f' (see Part {EN_NUM[LESSON_PART[k]]})'
         cx.hints.append((m.group(0), h))
-        return m.group(0) + h
+        if cx.in_a:
+            return m.group(0) + h
+        return m.group(0) + _link(' (see ', f'Part {EN_NUM[LESSON_PART[k]]}', ')', LESSON_PART[k])
 
     if lang == 'zh':
         return ZH_L.sub(zh_l, ZH_LESSON.sub(zh_lesson, s))
@@ -94,8 +106,15 @@ def _html(s, lang, cx):
         return s
     cx.seen = set()
     parts = TAG_SPLIT.split(s)
-    for i in range(0, len(parts), 2):          # 偶數位是文字節點
-        if parts[i]:
+    cx.in_a = False
+    for i in range(len(parts)):
+        if i % 2:                               # 奇數位是標籤：追蹤是否在 <a> 之內（避免巢狀連結）
+            t = parts[i].lower()
+            if t.startswith('<a ') or t == '<a>':
+                cx.in_a = True
+            elif t.startswith('</a'):
+                cx.in_a = False
+        elif parts[i]:                          # 偶數位是文字節點
             parts[i] = _text(parts[i], lang, cx)
     return ''.join(parts)
 

@@ -49,4 +49,5 @@ def main():
     print(f'{vdir.name}：版本 {old} → {new}')
 
 
-main()
+if __name__ == "__main__":
+    main()

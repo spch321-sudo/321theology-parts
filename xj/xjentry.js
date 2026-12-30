@@ -43,7 +43,24 @@
       if (tab === 'tools') v.insertBefore(c, v.firstChild); else v.appendChild(c);
     } catch (e) { } finally { busy = false; }
   }
+  /* 讀完一課自動記入小家：任何一步被點亮（新增）就記下今天有學習，
+     小家頁（xj.html）打開時會把它送進「今天完成」名單。 */
+  function ymd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function nSteps(id) { try { return prog(id).steps.length; } catch (e) { return -1; } }
+  function hook() {
+    try {
+      var ts = window.toggleStep;
+      if (typeof ts !== 'function' || ts.__xj) return;
+      var w = function (id) {
+        var b = nSteps(id), r = ts.apply(this, arguments), a = nSteps(id);
+        if (a > b && b >= 0) { try { localStorage.setItem('tp_lastdone', ymd()); } catch (e) { } }
+        return r;
+      };
+      w.__xj = 1; window.toggleStep = w;
+    } catch (e) { }
+  }
   function start() {
+    hook();
     var v = document.getElementById('view'); if (!v) return setTimeout(start, 300);
     var t = null;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(put, 120); }).observe(v, { childList: true });
