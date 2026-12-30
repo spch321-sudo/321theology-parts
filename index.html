@@ -7,6 +7,13 @@
 <meta name="description" content="321學神神學二十部，每一部都是一個獨立的 App，可以單獨安裝、單獨離線使用。">
 <meta name="theme-color" content="#0F4A40">
 <link rel="icon" href="p20/favicon-64.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="321學神神學｜二十部書架">
+<meta property="og:description" content="321學神神學二十部，每一部都是一個獨立的 App。">
+<meta property="og:image" content="https://spch321-sudo.github.io/321theology-parts/cover/cover-hant.jpg">
+<meta property="og:image:width" content="1254"><meta property="og:image:height" content="1254">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://spch321-sudo.github.io/321theology-parts/cover/cover-hant.jpg">
 <style>
 :root{--bg:#FAF7F0;--ink:#1F2A2A;--ink2:#5B6663;--card:#FFFFFF;--line:#E5DFD1;--accent:#0F4A40}
 @media (prefers-color-scheme:dark){:root{--bg:#14191A;--ink:#EEF1EE;--ink2:#A5B0AC;--card:#1D2425;--line:#2E3839;--accent:#7FC5B3}}
@@ -28,12 +35,20 @@ h2 small{font-weight:400;color:var(--ink2);margin-left:10px;font-size:.8em}
 .all{margin:10px 0 0;font-size:.9em} .all a{color:var(--accent)}
 .note{margin-top:34px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--ink2);font-size:.9em}
 .note b{color:var(--ink)}
+.cover{margin:0 0 18px;text-align:center}
+.cover img{width:100%;max-width:440px;height:auto;aspect-ratio:1/1;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.22);background:var(--line)}
+.cover .lg{margin-top:10px;display:flex;gap:8px;justify-content:center}
+.cover .lg button{font:inherit;font-size:.85em;padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.cover .lg button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){.cover .lg button[aria-pressed=true]{color:#14191A}}
 footer{margin-top:26px;color:var(--ink2);font-size:.85em;text-align:center}
 </style>
 </head>
 <body>
 <main>
 <header>
+<div class="cover" id="cover"><a id="coverA" href="cover/cover-hant.jpg"><img id="coverImg" src="cover/cover-hant-640.jpg" width="640" height="640" alt="321學神神學 二十部書架"></a>
+<div class="lg"><button type="button" data-l="hant" aria-pressed="true">繁</button><button type="button" data-l="hans" aria-pressed="false">简</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
 <h1>321學神神學</h1>
 <p>二十部，每一部都是一個獨立的 App。選一部開始，也可以只把這一部安裝到手機。</p>
 <p>共二十部，目前開放 20 部。</p>
@@ -43,6 +58,15 @@ footer{margin-top:26px;color:var(--ink2);font-size:.85em;text-align:center}
 想要整冊一起讀，請用各冊的「全書合集版」。要安裝到手機，請先點進某一部，再用瀏覽器的「加入主畫面」。</div>
 <footer>國度321空中團契</footer>
 </main>
+<script>
+(function(){var AL={hant:'321學神神學 二十部書架',hans:'321学神神学 二十部书架',en:'321 Theological Studies — The 20 Books'};
+function set(l){var i=document.getElementById('coverImg');if(!i)return;i.src='cover/cover-'+l+'-640.jpg';i.alt=AL[l];document.getElementById('coverA').href='cover/cover-'+l+'.jpg';
+Array.prototype.forEach.call(document.querySelectorAll('#cover .lg button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-l')===l?'true':'false')});try{localStorage.setItem('tp_cover',l)}catch(e){}}
+Array.prototype.forEach.call(document.querySelectorAll('#cover .lg button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+var l='';try{l=localStorage.getItem('tp_cover')||''}catch(e){}
+if(!AL[l]){var n=(navigator.language||'').toLowerCase();l=/^en/.test(n)?'en':/hans|cn|sg/.test(n)?'hans':'hant'}
+if(l!=='hant')set(l)})();
+</script>
 <script src="eco321.js?v=eco1230n" data-auto="foot"></script>
 </body>
 </html>
