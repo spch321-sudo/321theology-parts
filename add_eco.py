@@ -9,7 +9,7 @@
 3. 版號加尾碼（sw.js、version.json、index.html 一致），手機才會換新版。"""
 import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent
-ECO_V = 'eco1230q'; SUF = '-eco1230'
+ECO_V = 'eco1231c'; SUF = '-eco1231'
 A = "try { ST = JSON.parse(localStorage.getItem(LSK()) || '{}') || {}; } catch (e) { ST = {}; }"
 B = "function save() { try { localStorage.setItem(LSK(), JSON.stringify(ST)); } catch (e) {}"
 A2 = A + """
